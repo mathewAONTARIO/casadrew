@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 
 export default function Home() {
   const [quantity, setQuantity] = useState(0);
@@ -79,7 +80,7 @@ export default function Home() {
       <section id="shop" className="bg-neutral-100 px-8 py-24">
         <div className="grid md:grid-cols-2 items-center gap-12 max-w-6xl mx-auto">
 
-          <div className="bg-neutral-300 aspect-[3/4]"></div>
+          <Image src="/images/magazine/magazine-vol1.jpeg" alt="CasaDrew* Mag Vol 1" width={2048} height={1357} className="w-full h-auto" />
 
           <div>
             <p className="uppercase tracking-widest text-sm">
@@ -127,7 +128,7 @@ export default function Home() {
               <>
                 <div className="flex gap-4 border-b pb-6">
 
-                  <div className="w-24 h-32 bg-neutral-300"></div>
+                  <Image src="/images/magazine/magazine-vol1.jpeg" alt="CasaDrew* Mag Vol 1" width={100} height={100} className="w-24 h-32 object-cover" />
 
                   <div>
                     <h3 className="font-bold">
@@ -198,7 +199,14 @@ export default function Home() {
       </section>
 
       <footer className="bg-black text-white border-t border-neutral-700 p-6 text-center">
-        © 2026 CasaDrew*
+        <p>© 2026 CasaDrew*</p>
+
+        <a
+          href="/admin/login"
+          className="inline-block mt-4 text-sm text-gray-400 hover:text-white"
+        >
+          Admin Login
+        </a>
       </footer>
 
     </main>

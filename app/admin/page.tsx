@@ -1,240 +1,241 @@
-import { Suspense } from "react";
-import Link from "next/link";
-import { redirect } from "next/navigation";
-import { revalidatePath } from "next/cache";
-import { cookies } from "next/headers";
-import { isAdmin } from "@/lib/admin";
-import client from "@/lib/mongodb";
+"use client";
 
-async function logout() {
-  "use server";
+import { useState } from "react";
+import Image from "next/image";
 
-  const cookie = await cookies();
-  cookie.delete("casadrew_admin");
+export default function Home() {
+  const [quantity, setQuantity] = useState(0);
+  const [cartOpen, setCartOpen] = useState(false);
+  const [loading, setLoading] = useState(false);
 
-  redirect("/admin/login");
-}
+  const price = 20;
 
-async function updateShipping(formData: FormData) {
-  "use server";
+  async function checkout() {
+    setLoading(true);
 
-  if (!(await isAdmin())) {
-    redirect("/admin/login");
+    try {
+      const res = await fetch("/api/checkout", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ quantity }),
+      });
+
+      const data = await res.json();
+
+      if (!res.ok || !data.url) {
+        throw new Error("Checkout failed");
+      }
+
+      window.location.href = data.url;
+    } catch {
+      alert("Checkout failed. Please try again.");
+      setLoading(false);
+    }
   }
-
-  const id = formData.get("id");
-  const status = formData.get("status");
-
-  if (typeof id !== "string" || typeof status !== "string") {
-    return;
-  }
-
-  if (!["pending", "shipped", "delivered"].includes(status)) {
-    return;
-  }
-
-  await client
-    .db("massymilliano")
-    .collection<{ _id: string; shippingStatus: string }>("orders")
-    .updateOne(
-      { _id: id },
-      { $set: { shippingStatus: status } }
-    );
-
-  revalidatePath("/admin");
-}
-
-async function Dashboard() {
-  if (!(await isAdmin())) {
-    redirect("/admin/login");
-  }
-
-  const orders = await client
-    .db("massymilliano")
-    .collection("orders")
-    .find({ status: "paid" })
-    .sort({ createdAt: -1 })
-    .toArray();
-
-  const sales = orders
-    .filter(order => order.currency === "cad")
-    .reduce((total, order) => total + order.amount, 0);
-
-  const pending = orders.filter(
-    order => !order.shippingStatus || order.shippingStatus === "pending"
-  ).length;
 
   return (
-    <main className="min-h-screen bg-neutral-100 p-8">
+    <main className="min-h-screen bg-white text-black">
 
-      <div className="flex flex-wrap justify-between items-center gap-4">
+      <nav className="flex flex-wrap items-center justify-between px-8 py-6 border-b gap-4">
+        <h1 className="text-3xl font-bold">CasaDrew*</h1>
 
-        <div>
-          <h1 className="text-4xl font-bold">CasaDrew* Admin</h1>
-          <p className="mt-2">Manage your magazine orders.</p>
+        <div className="flex flex-wrap gap-6 text-sm uppercase">
+          <a href="#work">Work</a>
+          <a href="#shop">Shop</a>
+          <a href="#about">About</a>
+          <a href="#contact">Contact</a>
+
+          <button onClick={() => setCartOpen(true)}>
+            Cart ({quantity})
+          </button>
+        </div>
+      </nav>
+
+      <section className="min-h-[85vh] bg-neutral-900 text-white flex flex-col items-center justify-center text-center px-6">
+
+        <h2 className="text-6xl md:text-9xl font-bold tracking-tighter">
+          CasaDrew*
+        </h2>
+
+        <p className="mt-6 tracking-widest uppercase">
+          Photography & Culture
+        </p>
+
+        <a
+          href="#work"
+          className="border border-white px-8 py-3 mt-10"
+        >
+          Explore Work
+        </a>
+
+      </section>
+
+      <section id="work" className="px-8 py-24">
+
+        <h2 className="text-4xl font-bold mb-10">Selected Work</h2>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="bg-neutral-200 aspect-[3/4]"></div>
+          <div className="bg-neutral-300 aspect-[3/4]"></div>
+          <div className="bg-neutral-200 aspect-[3/4]"></div>
         </div>
 
-        <div className="flex gap-4">
+      </section>
 
-          <Link
-            href="/admin/settings"
-            className="border border-black px-6 py-3"
-          >
-            Settings
-          </Link>
+      <section id="shop" className="bg-neutral-100 px-8 py-24">
 
-          <form action={logout}>
-            <button className="bg-black text-white px-6 py-3">
-              Logout
+        <div className="grid md:grid-cols-2 items-center gap-12 max-w-6xl mx-auto">
+
+          <Image
+            src="/images/magazine/magazine-vol1.jpeg"
+            alt="CasaDrew* Mag Vol 1"
+            width={2048}
+            height={1357}
+            className="w-full h-auto"
+          />
+
+          <div>
+
+            <p className="uppercase tracking-widest text-sm">
+              Latest Release
+            </p>
+
+            <h2 className="text-5xl font-bold mt-4">
+              CasaDrew* Mag Vol 1
+            </h2>
+
+            <p className="text-xl mt-6">
+              ${price.toFixed(2)} CAD
+            </p>
+
+            <button
+              onClick={() => {
+                setQuantity(prev => Math.min(prev + 1, 20));
+                setCartOpen(true);
+              }}
+              disabled={loading}
+              className="bg-black text-white px-10 py-4 mt-8"
+            >
+              Add to Cart
             </button>
-          </form>
+
+          </div>
 
         </div>
-      </div>
 
-      <div className="grid md:grid-cols-3 gap-6 mt-8">
+      </section>
 
-        <div className="bg-white p-6">
-          <p>Total Orders</p>
+      {cartOpen && (
+        <div className="fixed inset-0 bg-black/50 z-50">
 
-          <h2 className="text-3xl font-bold mt-2">
-            {orders.length}
-          </h2>
+          <div className="absolute right-0 top-0 h-full w-full max-w-md bg-white p-8 overflow-y-auto">
+
+            <div className="flex justify-between items-center mb-10">
+
+              <h2 className="text-3xl font-bold">Your Cart</h2>
+
+              <button onClick={() => setCartOpen(false)}>
+                Close
+              </button>
+
+            </div>
+
+            {quantity === 0 ? (
+              <p>Your cart is empty.</p>
+            ) : (
+              <>
+
+                <div className="flex gap-4 border-b pb-6">
+
+                  <Image
+                    src="/images/magazine/magazine-vol1.jpeg"
+                    alt="CasaDrew* Mag Vol 1"
+                    width={100}
+                    height={100}
+                    className="w-24 h-32 object-cover"
+                  />
+
+                  <div>
+
+                    <h3 className="font-bold">
+                      CasaDrew* Mag Vol 1
+                    </h3>
+
+                    <p className="mt-2">
+                      ${price.toFixed(2)} CAD
+                    </p>
+
+                    <div className="flex items-center gap-4 mt-4">
+
+                      <button
+                        onClick={() => setQuantity(prev => Math.max(prev - 1, 0))}
+                        disabled={loading}
+                        className="border px-3 py-1"
+                      >
+                        -
+                      </button>
+
+                      <span>{quantity}</span>
+
+                      <button
+                        onClick={() => setQuantity(prev => Math.min(prev + 1, 20))}
+                        disabled={loading || quantity === 20}
+                        className="border px-3 py-1"
+                      >
+                        +
+                      </button>
+
+                    </div>
+
+                  </div>
+
+                </div>
+
+                <div className="flex justify-between mt-8 font-bold">
+                  <span>Subtotal</span>
+                  <span>${(price * quantity).toFixed(2)} CAD</span>
+                </div>
+
+                <button
+                  onClick={checkout}
+                  disabled={loading}
+                  className="w-full bg-black text-white py-4 mt-6 disabled:opacity-50"
+                >
+                  {loading ? "Loading..." : "Checkout"}
+                </button>
+
+                <button
+                  onClick={() => setQuantity(0)}
+                  disabled={loading}
+                  className="underline mt-4"
+                >
+                  Remove Item
+                </button>
+
+              </>
+            )}
+
+          </div>
+
         </div>
+      )}
 
-        <div className="bg-white p-6">
-          <p>Total CAD Sales</p>
+      <section id="about" className="px-8 py-24">
+        <h2 className="text-4xl font-bold mb-6">About CasaDrew*</h2>
+        <p>More about CasaDrew* coming soon.</p>
+      </section>
 
-          <h2 className="text-3xl font-bold mt-2">
-            ${(sales / 100).toFixed(2)}
-          </h2>
-        </div>
+      <section id="contact" className="bg-black text-white px-8 py-20">
+        <h2 className="text-4xl font-bold mb-6">Contact</h2>
+        <p>For inquiries and collaborations.</p>
+      </section>
 
-        <div className="bg-white p-6">
-          <p>Pending Orders</p>
-
-          <h2 className="text-3xl font-bold mt-2">
-            {pending}
-          </h2>
-        </div>
-
-      </div>
-
-      <h2 className="text-3xl font-bold mt-12 mb-6">Orders</h2>
-
-      <div className="bg-white overflow-x-auto">
-        <table className="w-full text-left">
-
-          <thead className="border-b bg-neutral-200">
-            <tr>
-              <th className="p-4">Customer</th>
-              <th className="p-4">Product</th>
-              <th className="p-4">Quantity</th>
-              <th className="p-4">Total</th>
-              <th className="p-4">Payment</th>
-              <th className="p-4">Shipping Address</th>
-              <th className="p-4">Shipping Status</th>
-              <th className="p-4">Date</th>
-            </tr>
-          </thead>
-
-          <tbody>
-            {orders.map(order => (
-              <tr key={String(order._id)} className="border-b">
-
-                <td className="p-4">
-                  {order.name || "Customer"}
-                  <br />
-
-                  <span className="text-sm text-gray-500">
-                    {order.email}
-                  </span>
-                </td>
-
-                <td className="p-4">
-                  {order.product || "CasaDrew* Mag Vol 1"}
-                </td>
-
-                <td className="p-4">
-                  {order.quantity ?? "—"}
-                </td>
-
-                <td className="p-4">
-                  ${(order.amount / 100).toFixed(2)}{" "}
-                  {order.currency?.toUpperCase()}
-                </td>
-
-                <td className="p-4 text-green-600">
-                  Paid
-                </td>
-
-                <td className="p-4 text-sm">
-                  {order.shipping?.address ? (
-                    <>
-                      {order.shipping.name}<br />
-                      {order.shipping.address.line1}<br />
-
-                      {order.shipping.address.line2 && (
-                        <>
-                          {order.shipping.address.line2}<br />
-                        </>
-                      )}
-
-                      {order.shipping.address.city},{" "}
-                      {order.shipping.address.state}<br />
-                      {order.shipping.address.postal_code}<br />
-                      {order.shipping.address.country}
-                    </>
-                  ) : (
-                    "No address"
-                  )}
-                </td>
-
-                <td className="p-4">
-                  <form action={updateShipping}>
-
-                    <input
-                      type="hidden"
-                      name="id"
-                      value={String(order._id)}
-                    />
-
-                    <select
-                      name="status"
-                      defaultValue={order.shippingStatus || "pending"}
-                      className="border p-2"
-                    >
-                      <option value="pending">Pending</option>
-                      <option value="shipped">Shipped</option>
-                      <option value="delivered">Delivered</option>
-                    </select>
-
-                    <button className="block bg-black text-white px-4 py-2 mt-2">
-                      Update
-                    </button>
-
-                  </form>
-                </td>
-
-                <td className="p-4">
-                  {new Date(order.createdAt).toLocaleDateString()}
-                </td>
-
-              </tr>
-            ))}
-          </tbody>
-
-        </table>
-      </div>
+      <footer className="bg-black text-white border-t border-neutral-700 p-6 text-center">
+        © 2026 CasaDrew*
+      </footer>
 
     </main>
-  );
-}
-
-export default function Admin() {
-  return (
-    <Suspense fallback={<p className="p-8">Loading orders...</p>}>
-      <Dashboard />
-    </Suspense>
   );
 }

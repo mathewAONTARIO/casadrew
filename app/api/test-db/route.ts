@@ -1,26 +1,14 @@
-import Stripe from "stripe";
+import client from "@/lib/mongodb";
 
-export async function POST() {
-  const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!);
+export async function GET() {
+  try {
+    await client.db("admin").command({ ping: 1 });
 
-  const session = await stripe.checkout.sessions.create({
-    payment_method_types: ["card"],
-    mode: "payment",
-    line_items: [
-      {
-        price_data: {
-          currency: "cad",
-          product_data: {
-            name: "Magazine Issue 01",
-          },
-          unit_amount: 2500,
-        },
-        quantity: 1,
-      },
-    ],
-    success_url: "http://localhost:3000/success",
-    cancel_url: "http://localhost:3000/#shop",
-  });
-
-  return Response.json({ url: session.url });
+    return Response.json({ message: "MongoDB connected" });
+  } catch {
+    return Response.json(
+      { message: "Connection failed" },
+      { status: 500 }
+    );
+  }
 }

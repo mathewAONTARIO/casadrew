@@ -7,10 +7,13 @@ export async function POST(req: Request) {
   const signature = req.headers.get("stripe-signature");
 
   if (!signature) {
-    return Response.json({ message: "Missing signature" }, { status: 400 });
+    return Response.json(
+      { message: "Missing signature" },
+      { status: 400 }
+    );
   }
 
-  let event;
+  let event: Stripe.Event;
 
   try {
     event = stripe.webhooks.constructEvent(
@@ -19,7 +22,10 @@ export async function POST(req: Request) {
       process.env.STRIPE_WEBHOOK_SECRET!
     );
   } catch {
-    return Response.json({ message: "Invalid signature" }, { status: 400 });
+    return Response.json(
+      { message: "Invalid signature" },
+      { status: 400 }
+    );
   }
 
   if (
@@ -29,21 +35,37 @@ export async function POST(req: Request) {
     const session = event.data.object;
 
     if (session.payment_status === "paid") {
-      await client.db("massymilliano").collection("orders").updateOne(
-        { _id: session.id },
-        {
-          $set: {
-            email: session.customer_details?.email,
-            amount: session.amount_total,
-            currency: session.currency,
-            status: "paid",
+      const items = await stripe.checkout.sessions.listLineItems(session.id);
+
+      const order = {
+        product: items.data[0]?.description,
+        quantity: items.data[0]?.quantity,
+        name: session.customer_details?.name,
+        email: session.customer_details?.email,
+        shipping: session.collected_information?.shipping_details ?? null,
+        amount: session.amount_total,
+        currency: session.currency,
+        status: "paid",
+      };
+
+      await client
+        .db("massymilliano")
+        .collection<typeof order & {
+          _id: string;
+          createdAt: Date;
+          shippingStatus: string;
+        }>("orders")
+        .updateOne(
+          { _id: session.id },
+          {
+            $set: order,
+            $setOnInsert: {
+              createdAt: new Date(),
+              shippingStatus: "pending",
+            },
           },
-          $setOnInsert: {
-            createdAt: new Date(),
-          },
-        },
-        { upsert: true }
-      );
+          { upsert: true }
+        );
     }
   }
 

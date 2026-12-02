@@ -1,0 +1,24 @@
+@import "tailwindcss";
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: white;
+  color: black;
+  font-family: Arial, sans-serif;
+  margin: 0;
+}
+
+button {
+  cursor: pointer;
+}
+
+nav a:hover {
+  opacity: 0.6;
+}
+
+section {
+  scroll-margin-top: 30px;
+}

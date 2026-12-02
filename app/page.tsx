@@ -19,7 +19,7 @@ export default function Home() {
     <main className="min-h-screen bg-white text-black">
 
       <nav className="flex flex-wrap justify-between items-center p-6 border-b gap-4">
-        <h1 className="text-2xl font-bold">MASSYMILLIANO</h1>
+        <h1 className="text-2xl font-bold">CASADREW</h1>
 
         <div className="flex gap-6">
           <a href="#work">Work</a>
@@ -31,7 +31,7 @@ export default function Home() {
 
       <section className="text-center py-32 px-6">
         <h2 className="text-5xl md:text-6xl font-bold">
-          MASSYMILLIANO
+          CASADREW
         </h2>
 
         <p className="mt-4">Give me GTA nau</p>
@@ -57,7 +57,7 @@ export default function Home() {
         <div className="max-w-sm">
           <div className="bg-gray-300 h-96"></div>
 
-          <h3 className="text-xl font-bold mt-4">Magazine Issue 01</h3>
+          <h3 className="text-xl font-bold mt-4">CasaDrew Mag Vol 1</h3>
           <p className="mt-2">$25.00 CAD</p>
 
           <button
@@ -71,7 +71,7 @@ export default function Home() {
 
       <section id="about" className="p-10">
         <h2 className="text-3xl font-bold mb-4">About</h2>
-        <p>More about Massymilliano coming soon.</p>
+        <p>More about CasaDrew coming soon.</p>
       </section>
 
       <section id="contact" className="p-10 bg-gray-100">
@@ -80,7 +80,7 @@ export default function Home() {
       </section>
 
       <footer className="bg-black text-white text-center p-6">
-        <p>© 2026 Massymilliano</p>
+        <p>© 2026 CasaDrew</p>
       </footer>
 
     </main>

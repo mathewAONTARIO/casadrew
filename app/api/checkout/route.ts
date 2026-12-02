@@ -11,7 +11,7 @@ export async function POST() {
           price_data: {
             currency: "cad",
             product_data: {
-              name: "Magazine Issue 01",
+              name: "CasaDrew Mag Vol 1",
             },
             unit_amount: 2500,
           },

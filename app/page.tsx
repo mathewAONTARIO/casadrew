@@ -128,7 +128,14 @@ export default function Home() {
               <>
                 <div className="flex gap-4 border-b pb-6">
 
-                  <Image src="/images/magazine/magazine-vol1.jpeg" alt="CasaDrew* Mag Vol 1" width={100} height={100} className="w-24 h-32 object-cover" />
+                  <Image
+  src="/images/magazine/magazine-vol1.jpeg"
+  alt="CasaDrew* Mag Vol 1"
+  width={2048}
+  height={1357}
+  unoptimized
+  className="w-24 h-32 object-cover"
+/>
 
                   <div>
                     <h3 className="font-bold">

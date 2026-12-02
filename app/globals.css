@@ -22,6 +22,7 @@ h3 {
 
 main > section:first-of-type h2 {
   font-family: var(--font-logo), sans-serif;
+  font-size: clamp(2.3rem, 11vw, 8rem);
 }
 
 button {
@@ -40,4 +41,32 @@ a {
 
 section {
   scroll-margin-top: 30px;
+}
+
+@media (max-width: 767px) {
+  main > nav {
+    padding: 20px 16px;
+    gap: 16px;
+  }
+
+  main > nav > div {
+    width: 100%;
+    flex-wrap: wrap;
+    gap: 14px;
+    font-size: 12px;
+  }
+
+  main > section {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  main > section:first-of-type {
+    min-height: 70svh;
+  }
+
+  main > section:first-of-type p {
+    font-size: 12px;
+    letter-spacing: 2px;
+  }
 }

@@ -7,14 +7,26 @@ export default function Home() {
   const [quantity, setQuantity] = useState(0);
   const [deliveryMethod, setDeliveryMethod] = useState("pickup");
   const [cartLoaded, setCartLoaded] = useState(false);
+  const [cartOpen, setCartOpen] = useState(false);
+  const [loading, setLoading] = useState(false);
 
   useEffect(() => {
     try {
       const saved = Number(localStorage.getItem("casadrew_cart"));
-      if (Number.isInteger(saved)) setQuantity(Math.max(0, Math.min(saved, 20)));
+
+      if (Number.isInteger(saved)) {
+        setQuantity(Math.max(0, Math.min(saved, 20)));
+      }
+
       const method = localStorage.getItem("casadrew_delivery");
-      if (method === "pickup" || method === "shipping") setDeliveryMethod(method);
-    } catch {} finally { setCartLoaded(true); }
+
+      if (method === "pickup" || method === "shipping") {
+        setDeliveryMethod(method);
+      }
+    } catch {
+    } finally {
+      setCartLoaded(true);
+    }
   }, []);
 
   useEffect(() => {
@@ -25,9 +37,6 @@ export default function Home() {
       } catch {}
     }
   }, [quantity, deliveryMethod, cartLoaded]);
-  
-  const [cartOpen, setCartOpen] = useState(false);
-  const [loading, setLoading] = useState(false);
 
   const price = 20;
 
@@ -60,7 +69,10 @@ export default function Home() {
     <main className="min-h-screen bg-white text-black">
 
       <nav className="flex flex-wrap items-center justify-between px-8 py-6 border-b gap-4">
-        <h1 className="text-3xl font-bold">casadrew*</h1>
+
+        <h1 className="text-5xl font-bold leading-none">
+          *
+        </h1>
 
         <div className="flex flex-wrap gap-6 text-sm uppercase">
           <a href="#work">Work</a>
@@ -75,6 +87,7 @@ export default function Home() {
       </nav>
 
       <section className="min-h-[85vh] bg-neutral-900 text-white flex flex-col items-center justify-center text-center px-6">
+
         <h2 className="text-6xl md:text-9xl font-bold tracking-tighter">
           casadrew*
         </h2>
@@ -83,160 +96,71 @@ export default function Home() {
           Photography & Culture
         </p>
 
-        <a href="#work" className="border border-white px-8 py-3 mt-10">
+        <a
+          href="#work"
+          className="border border-white px-8 py-3 mt-10"
+        >
           Explore Work
         </a>
+
       </section>
 
       <section id="work" className="px-8 py-24">
-        <h2 className="text-4xl font-bold mb-10">Selected Work</h2>
+
+        <h2 className="text-4xl font-bold mb-10">
+          Selected Work
+        </h2>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div className="relative aspect-[3/4] overflow-hidden">
-      <Image
-        src="/images/work/image00007.jpeg"
-        alt="casadrew* photography"
-        fill
-        sizes="(max-width: 767px) 100vw, 33vw"
-        className="object-cover"
-      />
-    </div>
-<div className="relative aspect-[3/4] overflow-hidden">
-      <Image
-        src="/images/work/image00017.jpeg"
-        alt="casadrew* photography"
-        fill
-        sizes="(max-width: 767px) 100vw, 33vw"
-        className="object-cover"
-      />
-    </div>
-<div className="relative aspect-[3/4] overflow-hidden">
-      <Image
-        src="/images/work/image00019.jpeg"
-        alt="casadrew* photography"
-        fill
-        sizes="(max-width: 767px) 100vw, 33vw"
-        className="object-cover"
-      />
-    </div>
-<div className="relative aspect-[3/4] overflow-hidden">
-      <Image
-        src="/images/work/image00001.jpeg"
-        alt="casadrew* photography"
-        fill
-        sizes="(max-width: 767px) 100vw, 33vw"
-        className="object-cover"
-      />
-    </div>
-<div className="relative aspect-[3/4] overflow-hidden">
-      <Image
-        src="/images/work/image00010.jpeg"
-        alt="casadrew* photography"
-        fill
-        sizes="(max-width: 767px) 100vw, 33vw"
-        className="object-cover"
-      />
-    </div>
-<div className="relative aspect-[3/4] overflow-hidden">
-      <Image
-        src="/images/work/image00021.jpeg"
-        alt="casadrew* photography"
-        fill
-        sizes="(max-width: 767px) 100vw, 33vw"
-        className="object-cover"
-      />
-    </div>
-<div className="relative aspect-[3/4] overflow-hidden">
-      <Image
-        src="/images/work/image00034.jpeg"
-        alt="casadrew* photography"
-        fill
-        sizes="(max-width: 767px) 100vw, 33vw"
-        className="object-cover"
-      />
-    </div>
-<div className="relative aspect-[3/4] overflow-hidden">
-      <Image
-        src="/images/work/image00015.jpeg"
-        alt="casadrew* photography"
-        fill
-        sizes="(max-width: 767px) 100vw, 33vw"
-        className="object-cover"
-      />
-    </div>
-<div className="relative aspect-[3/4] overflow-hidden">
-      <Image
-        src="/images/work/image00031.jpeg"
-        alt="casadrew* photography"
-        fill
-        sizes="(max-width: 767px) 100vw, 33vw"
-        className="object-cover"
-      />
-    </div>
-<div className="relative aspect-[3/4] overflow-hidden">
-      <Image
-        src="/images/work/image00027.jpeg"
-        alt="casadrew* photography"
-        fill
-        sizes="(max-width: 767px) 100vw, 33vw"
-        className="object-cover"
-      />
-    </div>
-<div className="relative aspect-[3/4] overflow-hidden">
-      <Image
-        src="/images/work/image00008.jpeg"
-        alt="casadrew* photography"
-        fill
-        sizes="(max-width: 767px) 100vw, 33vw"
-        className="object-cover"
-      />
-    </div>
-<div className="relative aspect-[3/4] overflow-hidden">
-      <Image
-        src="/images/work/image00023.jpeg"
-        alt="casadrew* photography"
-        fill
-        sizes="(max-width: 767px) 100vw, 33vw"
-        className="object-cover"
-      />
-    </div>
-<div className="relative aspect-[3/4] overflow-hidden">
-      <Image
-        src="/images/work/image00030.jpeg"
-        alt="casadrew* photography"
-        fill
-        sizes="(max-width: 767px) 100vw, 33vw"
-        className="object-cover"
-      />
-    </div>
-<div className="relative aspect-[3/4] overflow-hidden">
-      <Image
-        src="/images/work/image00037.jpeg"
-        alt="casadrew* photography"
-        fill
-        sizes="(max-width: 767px) 100vw, 33vw"
-        className="object-cover"
-      />
-    </div>
-<div className="relative aspect-[3/4] overflow-hidden">
-      <Image
-        src="/images/work/image00040.jpeg"
-        alt="casadrew* photography"
-        fill
-        sizes="(max-width: 767px) 100vw, 33vw"
-        className="object-cover"
-      />
-    </div>
+
+          {[
+            "image00007.jpeg",
+            "image00017.jpeg",
+            "image00019.jpeg",
+            "image00001.jpeg",
+            "image00010.jpeg",
+            "image00021.jpeg",
+            "image00034.jpeg",
+            "image00015.jpeg",
+            "image00031.jpeg",
+            "image00027.jpeg",
+            "image00008.jpeg",
+            "image00023.jpeg",
+            "image00030.jpeg",
+            "image00037.jpeg",
+            "image00040.jpeg",
+          ].map((image) => (
+            <div
+              key={image}
+              className="relative aspect-[3/4] overflow-hidden"
+            >
+              <Image
+                src={`/images/work/${image}`}
+                alt="casadrew* photography"
+                fill
+                sizes="(max-width: 767px) 100vw, 33vw"
+                className="object-cover"
+              />
+            </div>
+          ))}
 
         </div>
       </section>
 
       <section id="shop" className="bg-neutral-100 px-8 py-24">
+
         <div className="grid md:grid-cols-2 items-center gap-12 max-w-6xl mx-auto">
 
-          <Image src="/images/magazine/magazine-vol1.jpeg" alt="casadrew* Mag Vol 1" width={2048} height={1357} className="w-full h-auto" />
+          <Image
+            src="/images/magazine/magazine-vol1.jpeg"
+            alt="casadrew* Mag Vol 1"
+            width={2048}
+            height={1357}
+            className="w-full h-auto"
+          />
 
           <div>
+
             <p className="uppercase tracking-widest text-sm">
               Latest Release
             </p>
@@ -259,6 +183,7 @@ export default function Home() {
             >
               Add to Cart
             </button>
+
           </div>
         </div>
       </section>
@@ -269,29 +194,35 @@ export default function Home() {
           <div className="absolute right-0 top-0 h-full w-full max-w-md bg-white p-8 overflow-y-auto">
 
             <div className="flex justify-between items-center mb-10">
-              <h2 className="text-3xl font-bold">Your Cart</h2>
+
+              <h2 className="text-3xl font-bold">
+                Your Cart
+              </h2>
 
               <button onClick={() => setCartOpen(false)}>
                 Close
               </button>
+
             </div>
 
             {quantity === 0 ? (
               <p>Your cart is empty.</p>
             ) : (
               <>
+
                 <div className="flex gap-4 border-b pb-6">
 
                   <Image
-  src="/images/magazine/magazine-vol1.jpeg"
-  alt="casadrew* Mag Vol 1"
-  width={2048}
-  height={1357}
-  unoptimized
-  className="w-24 h-32 object-cover"
-/>
+                    src="/images/magazine/magazine-vol1.jpeg"
+                    alt="casadrew* Mag Vol 1"
+                    width={2048}
+                    height={1357}
+                    unoptimized
+                    className="w-24 h-32 object-cover"
+                  />
 
                   <div>
+
                     <h3 className="font-bold">
                       casadrew* Mag Vol 1
                     </h3>
@@ -301,8 +232,11 @@ export default function Home() {
                     </p>
 
                     <div className="flex items-center gap-4 mt-4">
+
                       <button
-                        onClick={() => setQuantity(prev => Math.max(prev - 1, 0))}
+                        onClick={() =>
+                          setQuantity(prev => Math.max(prev - 1, 0))
+                        }
                         disabled={loading}
                         className="border px-3 py-1"
                       >
@@ -312,19 +246,52 @@ export default function Home() {
                       <span>{quantity}</span>
 
                       <button
-                        onClick={() => setQuantity(prev => Math.min(prev + 1, 20))}
+                        onClick={() =>
+                          setQuantity(prev => Math.min(prev + 1, 20))
+                        }
                         disabled={loading || quantity === 20}
                         className="border px-3 py-1"
                       >
                         +
                       </button>
+
                     </div>
                   </div>
                 </div>
 
-                <div className="mt-6"><label>Delivery Method<select className="w-full border p-3 mt-2" value={deliveryMethod} onChange={e => setDeliveryMethod(e.target.value)} disabled={loading}><option value="pickup">Local Pickup - Free</option><option value="shipping">Worldwide Shipping - $15 CAD</option></select></label></div><div className="flex justify-between mt-8 font-bold">
+                <div className="mt-6">
+
+                  <label>
+                    Delivery Method
+
+                    <select
+                      className="w-full border p-3 mt-2"
+                      value={deliveryMethod}
+                      onChange={e => setDeliveryMethod(e.target.value)}
+                      disabled={loading}
+                    >
+                      <option value="pickup">
+                        Local Pickup - Free
+                      </option>
+
+                      <option value="shipping">
+                        Worldwide Shipping - $15 CAD
+                      </option>
+                    </select>
+
+                  </label>
+                </div>
+
+                <div className="flex justify-between mt-8 font-bold">
+
                   <span>Total</span>
-                  <span>${(price * quantity + (deliveryMethod === "shipping" ? 15 : 0)).toFixed(2)} CAD</span>
+
+                  <span>
+                    ${(price * quantity + (
+                      deliveryMethod === "shipping" ? 15 : 0
+                    )).toFixed(2)} CAD
+                  </span>
+
                 </div>
 
                 <button
@@ -342,6 +309,7 @@ export default function Home() {
                 >
                   Remove Item
                 </button>
+
               </>
             )}
 
@@ -350,33 +318,64 @@ export default function Home() {
       )}
 
       <section id="about" className="px-8 py-24">
-        <h2 className="text-4xl font-bold mb-6">About casadrew*</h2>
+
+        <h2 className="text-4xl font-bold mb-6">
+          About casadrew*
+        </h2>
+
         <div className="space-y-6 text-lg leading-relaxed max-w-3xl">
-      <p>
-        the name “casa drew” came from my friend Timi, who coined the name. translating to “drew’s house” from her lingo, and not regular spanish, it became the name given to the spot where food was made, ideas were shared and a place for all my friends to be themselves, unapologetically.
-      </p>
-      <p>
-        real emotions were shared and real life was lived at casa drew. this coffee table lookbook is to show what it’s like when everyone else lives in the moment before they see the flash go off.
-      </p>
-      <p className="italic">
-        welcome, mi casa es su casa, or something like that
-      </p>
-    </div>
+
+          <p>
+            the name “casa drew” came from my friend Timi, who coined
+            the name. translating to “drew’s house” from her lingo,
+            and not regular spanish, it became the name given to
+            the spot where food was made, ideas were shared and a
+            place for all my friends to be themselves, unapologetically.
+          </p>
+
+          <p>
+            real emotions were shared and real life was lived at
+            casa drew. this coffee table lookbook is to show what
+            it’s like when everyone else lives in the moment before
+            they see the flash go off.
+          </p>
+
+          <p className="italic">
+            welcome, mi casa es su casa, or something like that
+          </p>
+
+        </div>
       </section>
 
       <section id="contact" className="bg-black text-white px-8 py-20">
-        <h2 className="text-4xl font-bold mb-6">Contact</h2>
+
+        <h2 className="text-4xl font-bold mb-6">
+          Contact
+        </h2>
+
         <div className="flex flex-col gap-4">
-      <a href="mailto:jadenmnsry@gmail.com" className="underline">
-        jadenmnsry@gmail.com
-      </a>
-      <a href="https://www.instagram.com/drewsfilmcamera/" target="_blank" rel="noopener noreferrer" className="underline">
-        Instagram — @drewsfilmcamera
-      </a>
-    </div>
+
+          <a
+            href="mailto:jadenmnsry@gmail.com"
+            className="underline"
+          >
+            jadenmnsry@gmail.com
+          </a>
+
+          <a
+            href="https://www.instagram.com/drewsfilmcamera/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="underline"
+          >
+            Instagram — @drewsfilmcamera
+          </a>
+
+        </div>
       </section>
 
       <footer className="bg-black text-white border-t border-neutral-700 p-6 text-center">
+
         <p>© 2026 casadrew*</p>
 
         <a
@@ -385,6 +384,7 @@ export default function Home() {
         >
           Admin Login
         </a>
+
       </footer>
 
     </main>

@@ -18,7 +18,7 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "CasaDrew*",
+  title: "casadrew*",
   description: "Photography & Culture",
 };
 

@@ -51,7 +51,7 @@ async function Settings({
 
       <div className="max-w-lg mx-auto bg-white p-8">
 
-        <h1 className="text-3xl font-bold">CasaDrew* Settings</h1>
+        <h1 className="text-3xl font-bold">casadrew* Settings</h1>
 
         <h2 className="text-2xl font-bold mt-8 mb-6">
           Change Password

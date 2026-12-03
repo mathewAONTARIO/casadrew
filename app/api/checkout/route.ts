@@ -56,7 +56,7 @@ export async function POST(req: Request) {
           price_data: {
             currency: "cad",
             product_data: {
-              name: "CasaDrew* Mag Vol 1",
+              name: "casadrew* Mag Vol 1",
             },
             unit_amount: 2000,
           },
@@ -65,7 +65,7 @@ export async function POST(req: Request) {
       ],
 
       metadata: {
-        product: "CasaDrew* Mag Vol 1",
+        product: "casadrew* Mag Vol 1",
         quantity: String(quantity),
       },
 

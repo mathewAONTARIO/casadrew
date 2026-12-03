@@ -41,7 +41,7 @@ export default function Login() {
 
       <form onSubmit={login} className="bg-white p-10 w-full max-w-md">
 
-        <h1 className="text-4xl font-bold">CasaDrew*</h1>
+        <h1 className="text-4xl font-bold">casadrew*</h1>
 
         <p className="mt-2 mb-8">Admin Login</p>
 

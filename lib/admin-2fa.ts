@@ -61,7 +61,7 @@ function decrypt(value: string) {
 
 function authenticator(secret: string) {
   return new OTPAuth.TOTP({
-    issuer: "CasaDrew*",
+    issuer: "casadrew*",
     label: "Admin",
     algorithm: "SHA1",
     digits: 6,

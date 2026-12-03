@@ -65,12 +65,12 @@ async function Dashboard() {
   ).length;
 
   return (
-    <main className="min-h-screen bg-neutral-100 p-8">
+    <main className="min-h-screen bg-neutral-100 p-4 md:p-8">
 
       <div className="flex flex-wrap justify-between items-center gap-4">
 
         <div>
-          <h1 className="text-4xl font-bold">CasaDrew* Admin</h1>
+          <h1 className="text-4xl font-bold">casadrew* Admin</h1>
           <p className="mt-2">Manage your magazine orders.</p>
         </div>
 
@@ -92,11 +92,10 @@ async function Dashboard() {
         </div>
       </div>
 
-      <div className="grid md:grid-cols-3 gap-6 mt-8">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-8">
 
         <div className="bg-white p-6">
           <p>Total Orders</p>
-
           <h2 className="text-3xl font-bold mt-2">
             {orders.length}
           </h2>
@@ -104,7 +103,6 @@ async function Dashboard() {
 
         <div className="bg-white p-6">
           <p>Total CAD Sales</p>
-
           <h2 className="text-3xl font-bold mt-2">
             ${(sales / 100).toFixed(2)}
           </h2>
@@ -112,7 +110,6 @@ async function Dashboard() {
 
         <div className="bg-white p-6">
           <p>Pending Orders</p>
-
           <h2 className="text-3xl font-bold mt-2">
             {pending}
           </h2>
@@ -120,9 +117,12 @@ async function Dashboard() {
 
       </div>
 
-      <h2 className="text-3xl font-bold mt-12 mb-6">Orders</h2>
+      <h2 className="text-3xl font-bold mt-12 mb-6">
+        Orders
+      </h2>
 
       <div className="bg-white overflow-x-auto">
+
         <table className="w-full text-left">
 
           <thead className="border-b bg-neutral-200">
@@ -139,6 +139,15 @@ async function Dashboard() {
           </thead>
 
           <tbody>
+
+            {orders.length === 0 && (
+              <tr>
+                <td colSpan={8} className="p-8 text-center">
+                  No orders yet.
+                </td>
+              </tr>
+            )}
+
             {orders.map(order => (
               <tr key={String(order._id)} className="border-b">
 
@@ -152,7 +161,7 @@ async function Dashboard() {
                 </td>
 
                 <td className="p-4">
-                  {order.product || "CasaDrew* Mag Vol 1"}
+                  {order.product || "casadrew* Mag Vol 1"}
                 </td>
 
                 <td className="p-4">
@@ -169,6 +178,7 @@ async function Dashboard() {
                 </td>
 
                 <td className="p-4 text-sm">
+
                   {order.shipping?.address ? (
                     <>
                       {order.shipping.name}<br />
@@ -188,9 +198,11 @@ async function Dashboard() {
                   ) : (
                     "No address"
                   )}
+
                 </td>
 
                 <td className="p-4">
+
                   <form action={updateShipping}>
 
                     <input
@@ -214,6 +226,7 @@ async function Dashboard() {
                     </button>
 
                   </form>
+
                 </td>
 
                 <td className="p-4">
@@ -222,9 +235,11 @@ async function Dashboard() {
 
               </tr>
             ))}
+
           </tbody>
 
         </table>
+
       </div>
 
     </main>

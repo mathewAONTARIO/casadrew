@@ -39,7 +39,7 @@ export default function Home() {
     <main className="min-h-screen bg-white text-black">
 
       <nav className="flex flex-wrap items-center justify-between px-8 py-6 border-b gap-4">
-        <h1 className="text-3xl font-bold">CasaDrew*</h1>
+        <h1 className="text-3xl font-bold">casadrew*</h1>
 
         <div className="flex flex-wrap gap-6 text-sm uppercase">
           <a href="#work">Work</a>
@@ -55,7 +55,7 @@ export default function Home() {
 
       <section className="min-h-[85vh] bg-neutral-900 text-white flex flex-col items-center justify-center text-center px-6">
         <h2 className="text-6xl md:text-9xl font-bold tracking-tighter">
-          CasaDrew*
+          casadrew*
         </h2>
 
         <p className="mt-6 tracking-widest uppercase">
@@ -80,7 +80,7 @@ export default function Home() {
       <section id="shop" className="bg-neutral-100 px-8 py-24">
         <div className="grid md:grid-cols-2 items-center gap-12 max-w-6xl mx-auto">
 
-          <Image src="/images/magazine/magazine-vol1.jpeg" alt="CasaDrew* Mag Vol 1" width={2048} height={1357} className="w-full h-auto" />
+          <Image src="/images/magazine/magazine-vol1.jpeg" alt="casadrew* Mag Vol 1" width={2048} height={1357} className="w-full h-auto" />
 
           <div>
             <p className="uppercase tracking-widest text-sm">
@@ -88,7 +88,7 @@ export default function Home() {
             </p>
 
             <h2 className="text-5xl font-bold mt-4">
-              CasaDrew* Mag Vol 1
+              casadrew* Mag Vol 1
             </h2>
 
             <p className="text-xl mt-6">
@@ -130,7 +130,7 @@ export default function Home() {
 
                   <Image
   src="/images/magazine/magazine-vol1.jpeg"
-  alt="CasaDrew* Mag Vol 1"
+  alt="casadrew* Mag Vol 1"
   width={2048}
   height={1357}
   unoptimized
@@ -139,7 +139,7 @@ export default function Home() {
 
                   <div>
                     <h3 className="font-bold">
-                      CasaDrew* Mag Vol 1
+                      casadrew* Mag Vol 1
                     </h3>
 
                     <p className="mt-2">
@@ -196,7 +196,7 @@ export default function Home() {
       )}
 
       <section id="about" className="px-8 py-24">
-        <h2 className="text-4xl font-bold mb-6">About CasaDrew*</h2>
+        <h2 className="text-4xl font-bold mb-6">About casadrew*</h2>
         <p>no pics yet</p>
       </section>
 
@@ -206,7 +206,7 @@ export default function Home() {
       </section>
 
       <footer className="bg-black text-white border-t border-neutral-700 p-6 text-center">
-        <p>© 2026 CasaDrew*</p>
+        <p>© 2026 casadrew*</p>
 
         <a
           href="/admin/login"

@@ -74,7 +74,7 @@ async function TwoFactor({
 
       <div className="max-w-lg mx-auto bg-white p-8">
 
-        <h1 className="text-3xl font-bold">CasaDrew*</h1>
+        <h1 className="text-3xl font-bold">casadrew*</h1>
 
         <h2 className="text-2xl font-bold mt-6">
           Two-Factor Authentication

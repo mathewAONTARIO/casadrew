@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 import { isAdmin } from "@/lib/admin";
 import client from "@/lib/mongodb";
+import { sendOrderEmail } from "@/lib/email";
 
 type SearchParams = {
   search?: string;
@@ -109,7 +110,7 @@ async function updateOrder(formData: FormData) {
       ? tracking.trim().slice(0, 150)
       : order.trackingNumber || "";
 
-  await orders.updateOne(
+  const result = await orders.updateOne(
     {
       _id: id,
       status: "paid",
@@ -126,6 +127,16 @@ async function updateOrder(formData: FormData) {
   );
 
   revalidatePath("/admin");
+
+  if (result.matchedCount === 1) {
+    if (method === "pickup" && status === "ready") {
+      await sendOrderEmail(order, "ready");
+    }
+
+    if (method === "shipping" && status === "shipped") {
+      await sendOrderEmail({ ...order, trackingNumber }, "shipped");
+    }
+  }
 }
 
 async function Dashboard({

@@ -1,5 +1,6 @@
 import Stripe from "stripe";
 import client from "@/lib/mongodb";
+import { sendOrderEmail } from "@/lib/email";
 
 export async function POST(req: Request) {
   const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!);
@@ -28,62 +29,80 @@ export async function POST(req: Request) {
     );
   }
 
-  if (
-    event.type === "checkout.session.completed" ||
-    event.type === "checkout.session.async_payment_succeeded"
-  ) {
-    const session = event.data.object;
+  try {
+    if (
+      event.type === "checkout.session.completed" ||
+      event.type === "checkout.session.async_payment_succeeded"
+    ) {
+      const session = event.data.object;
 
-    if (session.payment_status === "paid") {
-      const items = await stripe.checkout.sessions.listLineItems(
-        session.id
-      );
-
-      const shippingDetails =
-        session.collected_information?.shipping_details ?? null;
-
-      const deliveryMethod =
-        session.metadata?.deliveryMethod ??
-        (shippingDetails ? "shipping" : "unknown");
-
-      const order = {
-        product: items.data[0]?.description,
-        quantity: items.data[0]?.quantity,
-        name: session.customer_details?.name,
-        email: session.customer_details?.email,
-
-        deliveryMethod,
-
-        shipping: shippingDetails,
-        shippingFee: session.total_details?.amount_shipping ?? 0,
-
-        subtotal: session.amount_subtotal,
-        amount: session.amount_total,
-        currency: session.currency,
-
-        status: "paid",
-      };
-
-      await client
-        .db("massymilliano")
-        .collection<typeof order & {
-          _id: string;
-          createdAt: Date;
-          shippingStatus: string;
-        }>("orders")
-        .updateOne(
-          { _id: session.id },
-          {
-            $set: order,
-            $setOnInsert: {
-              createdAt: new Date(),
-              shippingStatus: "pending",
-            },
-          },
-          { upsert: true }
+      if (session.payment_status === "paid") {
+        const items = await stripe.checkout.sessions.listLineItems(
+          session.id
         );
-    }
-  }
 
-  return Response.json({ received: true });
+        const shippingDetails =
+          session.collected_information?.shipping_details ?? null;
+
+        const deliveryMethod =
+          session.metadata?.deliveryMethod ??
+          (shippingDetails ? "shipping" : "unknown");
+
+        const order = {
+          product: items.data[0]?.description,
+          quantity: items.data[0]?.quantity,
+          name: session.customer_details?.name,
+          email: session.customer_details?.email,
+
+          deliveryMethod,
+
+          shipping: shippingDetails,
+          shippingFee: session.total_details?.amount_shipping ?? 0,
+
+          subtotal: session.amount_subtotal,
+          amount: session.amount_total,
+          currency: session.currency,
+
+          status: "paid",
+        };
+
+        await client
+          .db("massymilliano")
+          .collection<typeof order & {
+            _id: string;
+            createdAt: Date;
+            shippingStatus: string;
+          }>("orders")
+          .updateOne(
+            { _id: session.id },
+            {
+              $set: order,
+              $setOnInsert: {
+                createdAt: new Date(),
+                shippingStatus: "pending",
+              },
+            },
+            { upsert: true }
+          );
+
+        await sendOrderEmail(
+          {
+            _id: session.id,
+            ...order,
+          },
+          "confirmed"
+        );
+      }
+    }
+
+    return Response.json({ received: true });
+
+  } catch (error) {
+    console.error("Order processing failed:", error);
+
+    return Response.json(
+      { message: "Order processing failed" },
+      { status: 500 }
+    );
+  }
 }

@@ -1,31 +1,80 @@
-import Link from "next/link";
+import { Suspense } from "react";
 import Image from "next/image";
+import Stripe from "stripe";
+import ClearCart from "./clear-cart";
 
-export default function Success() {
+async function Success({
+  searchParams,
+}: {
+  searchParams: Promise<{ session_id?: string }>;
+}) {
+  const { session_id } = await searchParams;
+
+  let paid = false;
+
+  if (typeof session_id === "string") {
+    try {
+      const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!);
+
+      const session = await stripe.checkout.sessions.retrieve(
+        session_id
+      );
+
+      paid = session.payment_status === "paid";
+    } catch {
+      console.error("Could not verify payment");
+    }
+  }
+
   return (
-    <main className="min-h-screen flex flex-col items-center justify-center bg-white text-black p-6 text-center">
+    <main className="min-h-screen bg-white text-black flex flex-col items-center justify-center text-center px-6">
 
-      <Image
-        src="/success.gif"
-        alt="Celebration"
-        width={300}
-        height={300}
-        unoptimized
-        className="mb-8"
-      />
+      {paid && session_id ? (
+        <>
+          <ClearCart sessionId={session_id} />
 
-      <h1 className="text-4xl font-bold">
-        Your transaction has been approved!
-      </h1>
+          <Image
+            src="/success.gif"
+            alt="Celebration"
+            width={300}
+            height={300}
+            unoptimized
+            className="mb-8 h-auto"
+          />
 
-      <p className="mt-4 italic">
-        That is the scenario of the best case
-      </p>
+          <h1 className="text-3xl md:text-4xl font-bold">
+            Your transaction has been approved!
+          </h1>
 
-      <Link href="/" className="bg-black text-white px-6 py-3 mt-6">
+          <p className="italic mt-4">
+            That is the scenario of the best case
+          </p>
+        </>
+      ) : (
+        <h1 className="text-3xl font-bold">
+          Payment confirmation unavailable.
+        </h1>
+      )}
+
+      <a
+        href="/"
+        className="bg-black text-white px-8 py-4 mt-8"
+      >
         Back to Home
-      </Link>
+      </a>
 
     </main>
+  );
+}
+
+export default function SuccessPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ session_id?: string }>;
+}) {
+  return (
+    <Suspense fallback={<p>Confirming payment...</p>}>
+      <Success searchParams={searchParams} />
+    </Suspense>
   );
 }

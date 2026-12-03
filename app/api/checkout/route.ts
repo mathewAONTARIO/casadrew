@@ -2,7 +2,7 @@ import Stripe from "stripe";
 
 export async function POST(req: Request) {
   try {
-    const { quantity } = await req.json();
+    const { quantity, deliveryMethod } = await req.json();
 
     if (!Number.isInteger(quantity) || quantity < 1 || quantity > 20) {
       return Response.json(
@@ -11,12 +11,43 @@ export async function POST(req: Request) {
       );
     }
 
+    if (deliveryMethod !== "pickup" && deliveryMethod !== "shipping") {
+      return Response.json(
+        { message: "Invalid delivery method" },
+        { status: 400 }
+      );
+    }
+
     const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!);
 
-    const session = await stripe.checkout.sessions.create({
+    const options: Stripe.Checkout.SessionCreateParams = {
       mode: "payment",
 
-      shipping_address_collection: {
+      line_items: [
+        {
+          price_data: {
+            currency: "cad",
+            product_data: {
+              name: "casadrew* Mag Vol 1",
+            },
+            unit_amount: 2000,
+          },
+          quantity,
+        },
+      ],
+
+      metadata: {
+        product: "casadrew* Mag Vol 1",
+        quantity: String(quantity),
+        deliveryMethod,
+      },
+
+      success_url: "http://localhost:3000/success",
+      cancel_url: "http://localhost:3000/#shop",
+    };
+
+    if (deliveryMethod === "shipping") {
+      options.shipping_address_collection = {
         allowed_countries: [
           "AC", "AD", "AE", "AF", "AG", "AI", "AL", "AM",
           "AO", "AQ", "AR", "AT", "AU", "AW", "AX", "AZ",
@@ -49,31 +80,26 @@ export async function POST(req: Request) {
           "VC", "VE", "VG", "VN", "VU", "WF", "WS", "XK",
           "YE", "YT", "ZA", "ZM", "ZW",
         ],
-      },
+      };
 
-      line_items: [
+      options.shipping_options = [
         {
-          price_data: {
-            currency: "cad",
-            product_data: {
-              name: "casadrew* Mag Vol 1",
+          shipping_rate_data: {
+            type: "fixed_amount",
+            display_name: "Worldwide Shipping",
+            fixed_amount: {
+              amount: 1500,
+              currency: "cad",
             },
-            unit_amount: 2000,
           },
-          quantity: quantity,
         },
-      ],
+      ];
+    }
 
-      metadata: {
-        product: "casadrew* Mag Vol 1",
-        quantity: String(quantity),
-      },
-
-      success_url: "http://localhost:3000/success",
-      cancel_url: "http://localhost:3000/#shop",
-    });
+    const session = await stripe.checkout.sessions.create(options);
 
     return Response.json({ url: session.url });
+
   } catch (error) {
     console.error(error);
 

@@ -4,6 +4,7 @@ import { useState } from "react";
 import Image from "next/image";
 
 export default function Home() {
+  const [deliveryMethod, setDeliveryMethod] = useState("pickup");
   const [quantity, setQuantity] = useState(0);
   const [cartOpen, setCartOpen] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -19,7 +20,7 @@ export default function Home() {
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({ quantity }),
+        body: JSON.stringify({ quantity, deliveryMethod }),
       });
 
       const data = await res.json();
@@ -301,9 +302,9 @@ export default function Home() {
                   </div>
                 </div>
 
-                <div className="flex justify-between mt-8 font-bold">
-                  <span>Subtotal</span>
-                  <span>${(price * quantity).toFixed(2)} CAD</span>
+                <div className="mt-6"><label>Delivery Method<select className="w-full border p-3 mt-2" value={deliveryMethod} onChange={e => setDeliveryMethod(e.target.value)} disabled={loading}><option value="pickup">Local Pickup - Free</option><option value="shipping">Worldwide Shipping - $15 CAD</option></select></label></div><div className="flex justify-between mt-8 font-bold">
+                  <span>Total</span>
+                  <span>${(price * quantity + (deliveryMethod === "shipping" ? 15 : 0)).toFixed(2)} CAD</span>
                 </div>
 
                 <button

@@ -1,11 +1,31 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Image from "next/image";
 
 export default function Home() {
-  const [deliveryMethod, setDeliveryMethod] = useState("pickup");
   const [quantity, setQuantity] = useState(0);
+  const [deliveryMethod, setDeliveryMethod] = useState("pickup");
+  const [cartLoaded, setCartLoaded] = useState(false);
+
+  useEffect(() => {
+    try {
+      const saved = Number(localStorage.getItem("casadrew_cart"));
+      if (Number.isInteger(saved)) setQuantity(Math.max(0, Math.min(saved, 20)));
+      const method = localStorage.getItem("casadrew_delivery");
+      if (method === "pickup" || method === "shipping") setDeliveryMethod(method);
+    } catch {} finally { setCartLoaded(true); }
+  }, []);
+
+  useEffect(() => {
+    if (cartLoaded) {
+      try {
+        localStorage.setItem("casadrew_cart", String(quantity));
+        localStorage.setItem("casadrew_delivery", deliveryMethod);
+      } catch {}
+    }
+  }, [quantity, deliveryMethod, cartLoaded]);
+  
   const [cartOpen, setCartOpen] = useState(false);
   const [loading, setLoading] = useState(false);
 

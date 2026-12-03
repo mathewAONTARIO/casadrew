@@ -35,16 +35,32 @@ export async function POST(req: Request) {
     const session = event.data.object;
 
     if (session.payment_status === "paid") {
-      const items = await stripe.checkout.sessions.listLineItems(session.id);
+      const items = await stripe.checkout.sessions.listLineItems(
+        session.id
+      );
+
+      const shippingDetails =
+        session.collected_information?.shipping_details ?? null;
+
+      const deliveryMethod =
+        session.metadata?.deliveryMethod ??
+        (shippingDetails ? "shipping" : "unknown");
 
       const order = {
         product: items.data[0]?.description,
         quantity: items.data[0]?.quantity,
         name: session.customer_details?.name,
         email: session.customer_details?.email,
-        shipping: session.collected_information?.shipping_details ?? null,
+
+        deliveryMethod,
+
+        shipping: shippingDetails,
+        shippingFee: session.total_details?.amount_shipping ?? 0,
+
+        subtotal: session.amount_subtotal,
         amount: session.amount_total,
         currency: session.currency,
+
         status: "paid",
       };
 

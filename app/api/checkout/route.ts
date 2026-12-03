@@ -20,6 +20,8 @@ export async function POST(req: Request) {
 
     const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!);
 
+    const appUrl = process.env.APP_URL || "http://localhost:3000";
+
     const options: Stripe.Checkout.SessionCreateParams = {
       mode: "payment",
 
@@ -42,8 +44,8 @@ export async function POST(req: Request) {
         deliveryMethod,
       },
 
-      success_url: "http://localhost:3000/success?session_id={CHECKOUT_SESSION_ID}",
-      cancel_url: "http://localhost:3000/#shop",
+      success_url: `${appUrl}/success?session_id={CHECKOUT_SESSION_ID}`,
+      cancel_url: `${appUrl}/#shop`,
     };
 
     if (deliveryMethod === "shipping") {

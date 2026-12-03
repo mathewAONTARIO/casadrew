@@ -71,9 +71,142 @@ export default function Home() {
         <h2 className="text-4xl font-bold mb-10">Selected Work</h2>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div className="bg-neutral-200 aspect-[3/4]"></div>
-          <div className="bg-neutral-300 aspect-[3/4]"></div>
-          <div className="bg-neutral-200 aspect-[3/4]"></div>
+          <div className="relative aspect-[3/4] overflow-hidden">
+      <Image
+        src="/images/work/image00007.jpeg"
+        alt="casadrew* photography"
+        fill
+        sizes="(max-width: 767px) 100vw, 33vw"
+        className="object-cover"
+      />
+    </div>
+<div className="relative aspect-[3/4] overflow-hidden">
+      <Image
+        src="/images/work/image00017.jpeg"
+        alt="casadrew* photography"
+        fill
+        sizes="(max-width: 767px) 100vw, 33vw"
+        className="object-cover"
+      />
+    </div>
+<div className="relative aspect-[3/4] overflow-hidden">
+      <Image
+        src="/images/work/image00019.jpeg"
+        alt="casadrew* photography"
+        fill
+        sizes="(max-width: 767px) 100vw, 33vw"
+        className="object-cover"
+      />
+    </div>
+<div className="relative aspect-[3/4] overflow-hidden">
+      <Image
+        src="/images/work/image00001.jpeg"
+        alt="casadrew* photography"
+        fill
+        sizes="(max-width: 767px) 100vw, 33vw"
+        className="object-cover"
+      />
+    </div>
+<div className="relative aspect-[3/4] overflow-hidden">
+      <Image
+        src="/images/work/image00010.jpeg"
+        alt="casadrew* photography"
+        fill
+        sizes="(max-width: 767px) 100vw, 33vw"
+        className="object-cover"
+      />
+    </div>
+<div className="relative aspect-[3/4] overflow-hidden">
+      <Image
+        src="/images/work/image00021.jpeg"
+        alt="casadrew* photography"
+        fill
+        sizes="(max-width: 767px) 100vw, 33vw"
+        className="object-cover"
+      />
+    </div>
+<div className="relative aspect-[3/4] overflow-hidden">
+      <Image
+        src="/images/work/image00034.jpeg"
+        alt="casadrew* photography"
+        fill
+        sizes="(max-width: 767px) 100vw, 33vw"
+        className="object-cover"
+      />
+    </div>
+<div className="relative aspect-[3/4] overflow-hidden">
+      <Image
+        src="/images/work/image00015.jpeg"
+        alt="casadrew* photography"
+        fill
+        sizes="(max-width: 767px) 100vw, 33vw"
+        className="object-cover"
+      />
+    </div>
+<div className="relative aspect-[3/4] overflow-hidden">
+      <Image
+        src="/images/work/image00031.jpeg"
+        alt="casadrew* photography"
+        fill
+        sizes="(max-width: 767px) 100vw, 33vw"
+        className="object-cover"
+      />
+    </div>
+<div className="relative aspect-[3/4] overflow-hidden">
+      <Image
+        src="/images/work/image00027.jpeg"
+        alt="casadrew* photography"
+        fill
+        sizes="(max-width: 767px) 100vw, 33vw"
+        className="object-cover"
+      />
+    </div>
+<div className="relative aspect-[3/4] overflow-hidden">
+      <Image
+        src="/images/work/image00008.jpeg"
+        alt="casadrew* photography"
+        fill
+        sizes="(max-width: 767px) 100vw, 33vw"
+        className="object-cover"
+      />
+    </div>
+<div className="relative aspect-[3/4] overflow-hidden">
+      <Image
+        src="/images/work/image00023.jpeg"
+        alt="casadrew* photography"
+        fill
+        sizes="(max-width: 767px) 100vw, 33vw"
+        className="object-cover"
+      />
+    </div>
+<div className="relative aspect-[3/4] overflow-hidden">
+      <Image
+        src="/images/work/image00030.jpeg"
+        alt="casadrew* photography"
+        fill
+        sizes="(max-width: 767px) 100vw, 33vw"
+        className="object-cover"
+      />
+    </div>
+<div className="relative aspect-[3/4] overflow-hidden">
+      <Image
+        src="/images/work/image00037.jpeg"
+        alt="casadrew* photography"
+        fill
+        sizes="(max-width: 767px) 100vw, 33vw"
+        className="object-cover"
+      />
+    </div>
+<div className="relative aspect-[3/4] overflow-hidden">
+      <Image
+        src="/images/work/image00040.jpeg"
+        alt="casadrew* photography"
+        fill
+        sizes="(max-width: 767px) 100vw, 33vw"
+        className="object-cover"
+      />
+    </div>
+
         </div>
       </section>
 
@@ -197,12 +330,29 @@ export default function Home() {
 
       <section id="about" className="px-8 py-24">
         <h2 className="text-4xl font-bold mb-6">About casadrew*</h2>
-        <p>no pics yet</p>
+        <div className="space-y-6 text-lg leading-relaxed max-w-3xl">
+      <p>
+        the name “casa drew” came from my friend Timi, who coined the name. translating to “drew’s house” from her lingo, and not regular spanish, it became the name given to the spot where food was made, ideas were shared and a place for all my friends to be themselves, unapologetically.
+      </p>
+      <p>
+        real emotions were shared and real life was lived at casa drew. this coffee table lookbook is to show what it’s like when everyone else lives in the moment before they see the flash go off.
+      </p>
+      <p className="italic">
+        welcome, mi casa es su casa, or something like that
+      </p>
+    </div>
       </section>
 
       <section id="contact" className="bg-black text-white px-8 py-20">
         <h2 className="text-4xl font-bold mb-6">Contact</h2>
-        <p>idk yet</p>
+        <div className="flex flex-col gap-4">
+      <a href="mailto:jadenmnsry@gmail.com" className="underline">
+        jadenmnsry@gmail.com
+      </a>
+      <a href="https://www.instagram.com/drewsfilmcamera/" target="_blank" rel="noopener noreferrer" className="underline">
+        Instagram — @drewsfilmcamera
+      </a>
+    </div>
       </section>
 
       <footer className="bg-black text-white border-t border-neutral-700 p-6 text-center">

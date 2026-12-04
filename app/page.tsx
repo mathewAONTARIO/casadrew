@@ -53,6 +53,8 @@ const firstSlideBlur =
 export default function Home() {
   const [slide, setSlide] = useState(0);
   const [firstSlideReady, setFirstSlideReady] = useState(false);
+  const [readyImages, setReadyImages] = useState<number[]>([]);
+  const [failedImages, setFailedImages] = useState<number[]>([]);
   const [paused, setPaused] = useState(false);
 
   const [quantity, setQuantity] = useState(0);
@@ -66,17 +68,29 @@ export default function Home() {
       "navigation"
     )[0] as PerformanceNavigationTiming;
 
-    if (navigation?.type === "reload") {
-      window.history.scrollRestoration = "manual";
+    if (navigation?.type !== "reload") return;
 
-      window.history.replaceState(
-        window.history.state,
-        "",
-        window.location.pathname + window.location.search
-      );
+    window.history.scrollRestoration = "manual";
 
-      window.scrollTo(0, 0);
-    }
+    window.history.replaceState(
+      window.history.state,
+      "",
+      window.location.pathname + window.location.search
+    );
+
+    const resetScroll = () => {
+      window.scrollTo({ top: 0, behavior: "instant" });
+    };
+
+    resetScroll();
+
+    const frame = requestAnimationFrame(resetScroll);
+    window.addEventListener("load", resetScroll, { once: true });
+
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("load", resetScroll);
+    };
   }, []);
 
   useEffect(() => {
@@ -85,15 +99,26 @@ export default function Home() {
     }
   }, []);
 
+  const nextSlide = Array.from(
+    { length: slides.length - 1 },
+    (_, offset) => (slide + offset + 1) % slides.length
+  ).find(index => !failedImages.includes(index));
+
   useEffect(() => {
-    if (paused || !firstSlideReady) return;
+    if (nextSlide === undefined) return;
+    if (!readyImages.includes(nextSlide)) return;
 
-    const timer = setInterval(() => {
-      setSlide(current => (current + 1) % slides.length);
-    }, 500);
+    const currentFailed = failedImages.includes(slide);
 
-    return () => clearInterval(timer);
-  }, [paused, firstSlideReady]);
+    if (!currentFailed && (paused || !firstSlideReady)) return;
+
+    const timer = setTimeout(() => {
+      setSlide(nextSlide);
+      setFirstSlideReady(true);
+    }, currentFailed ? 0 : 1000);
+
+    return () => clearTimeout(timer);
+  }, [paused, firstSlideReady, slide, nextSlide, readyImages, failedImages]);
 
   useEffect(() => {
     try {
@@ -179,7 +204,7 @@ export default function Home() {
           {slides.map((image, index) => (
             [
               slide,
-              (slide + 1) % slides.length,
+              nextSlide,
               (slide + 2) % slides.length,
               (slide - 1 + slides.length) % slides.length
             ].includes(index) && (
@@ -194,7 +219,20 @@ export default function Home() {
                 placeholder={index === 0 ? "blur" : "empty"}
                 blurDataURL={index === 0 ? firstSlideBlur : undefined}
                 onLoad={() => {
-                  if (index === 0) setFirstSlideReady(true);
+                  setReadyImages(previous =>
+                    previous.includes(index)
+                      ? previous
+                      : [...previous, index]
+                  );
+
+                  if (index === slide) setFirstSlideReady(true);
+                }}
+                onError={() => {
+                  setFailedImages(previous =>
+                    previous.includes(index)
+                      ? previous
+                      : [...previous, index]
+                  );
                 }}
                 className={`object-cover transition-opacity duration-300 ${
                   slide === index ? "opacity-100" : "opacity-0"

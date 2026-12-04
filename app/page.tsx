@@ -60,19 +60,7 @@ export default function Home() {
   const [cartLoaded, setCartLoaded] = useState(false);
   const [cartOpen, setCartOpen] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [showBackToTop, setShowBackToTop] = useState(false);
-
-  useEffect(() => {
-    const handleScroll = () => {
-      setShowBackToTop(window.scrollY > 500);
-    };
-
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    handleScroll();
-
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
-
+ 
   useEffect(() => {
     const navigation = performance.getEntriesByType(
       "navigation"
@@ -524,24 +512,6 @@ export default function Home() {
         </a>
 
       </footer>
-
-      {showBackToTop && !cartOpen && (
-        <button
-          type="button"
-          aria-label="Back to top"
-          onClick={() =>
-            window.scrollTo({
-              top: 0,
-              behavior: window.matchMedia(
-                "(prefers-reduced-motion: reduce)"
-              ).matches ? "instant" : "smooth",
-            })
-          }
-          className="fixed bottom-6 right-6 z-40 w-12 h-12 rounded-full bg-black/40 backdrop-blur-sm text-white border border-white/30 flex items-center justify-center text-2xl hover:bg-black/70 transition-colors"
-        >
-          ↑
-        </button>
-      )}
 
     </main>
   );

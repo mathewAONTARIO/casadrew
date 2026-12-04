@@ -150,7 +150,7 @@ export default function Home() {
 
       <nav className="flex flex-wrap items-center justify-between px-8 py-6 border-b gap-4">
 
-        <h1 className="text-5xl font-bold leading-none">
+        <h1 className="text-8xl font-bold leading-none">
           *
         </h1>
 

@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import Image from "next/image";
+import Link from "next/link";
 
 const workImages = [
   "image00007.jpeg",
@@ -282,7 +283,7 @@ export default function Home() {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
 
           {workImages.map(image => (
-            <a
+            <Link
               key={image}
               href={`/work/${image.replace(/\.jpeg$/, "")}`}
               className="relative block aspect-[3/4] overflow-hidden cursor-pointer"
@@ -294,7 +295,7 @@ export default function Home() {
                 sizes="(max-width: 767px) 100vw, 33vw"
                 className="object-cover"
               />
-            </a>
+            </Link>
           ))}
 
         </div>

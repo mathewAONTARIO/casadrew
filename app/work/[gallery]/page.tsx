@@ -22,7 +22,17 @@ const galleries: Record<string, string[]> = {
     "/images/galleries/image00001/image00025.jpeg"
   ],
   "image00010": [
-    "/images/work/image00010.jpeg"
+    "/images/work/image00010.jpeg",
+    "/images/galleries/image00010/image00002.jpeg",
+    "/images/galleries/image00010/image00003.jpeg",
+    "/images/galleries/image00010/image00004.jpeg",
+    "/images/galleries/image00010/image00005.jpeg",
+    "/images/galleries/image00010/image00006.jpeg",
+    "/images/galleries/image00010/image00007.jpeg",
+    "/images/galleries/image00010/image00008.jpeg",
+    "/images/galleries/image00010/image00009.jpeg",
+    "/images/galleries/image00010/image00010.jpeg",
+    "/images/galleries/image00010/image00011.jpeg"
   ],
   "image00021": [
     "/images/work/image00021.jpeg",
@@ -65,7 +75,15 @@ const galleries: Record<string, string[]> = {
     "/images/work/image00008.jpeg"
   ],
   "image00023": [
-    "/images/work/image00023.jpeg"
+    "/images/work/image00023.jpeg",
+    "/images/galleries/image00023/image00018.jpeg",
+    "/images/galleries/image00023/image00019-2.jpeg",
+    "/images/galleries/image00023/image00019.jpeg",
+    "/images/galleries/image00023/image00020.jpeg",
+    "/images/galleries/image00023/image00022.jpeg",
+    "/images/galleries/image00023/image00023.jpeg",
+    "/images/galleries/image00023/image00025.jpeg",
+    "/images/galleries/image00023/image00026.jpeg"
   ],
   "image00030": [
     "/images/work/image00030.jpeg",

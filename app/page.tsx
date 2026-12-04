@@ -48,7 +48,7 @@ const slides = [
 ];
 
 const firstSlideBlur =
-  "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAsICAoIBwsKCQoNDAsNERwSEQ8PESIZGhQcKSQrKigkJyctMkA3LTA9MCcnOEw5PUNFSElIKzZPVU5GVEBHSEX/2wBDAQwNDREPESESEiFFLicuRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUX/wAARCAAQAAsDASIAAhEBAxEB/8QAFgABAQEAAAAAAAAAAAAAAAAABwQF/8QAIBAAAgICAQUBAAAAAAAAAAAAAQIDBAURABIhMWGBUf/EABUBAQEAAAAAAAAAAAAAAAAAAAEC/8QAGBEBAAMBAAAAAAAAAAAAAAAAAQACIRH/2gAMAwEAAhEDEQA/AJKWZqXal4Y+ARTxxRRxE9mbR0B6Pr95v4Svbt4etM8glZ1JLyE9ROz54Y4nIqtWSlHVZ7U8ilZE7nQIOtfN8VMBcKYWsLKmOYhmdWHSQSxPj7yKnMjdHZ//2Q==";
+  "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAsICAoIBwsKCQoNDAsNERwSEQ8PESIZGhQcKSQrKigkJyctMkA3LTA9MCcnOEw5PUNFSElIKzZPVU5GVEBHSEX/2wBDAQwNDREPESESEiFFLicuRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUX/wAARCAAQAAsDASIAAhEBAxEB/8QAFgABAQEAAAAAAAAAAAAAAAAABwQF/8QAIBAAAgICAQUBAAAAAAAAAAAAAQIDBAURABIhMWGBUf/EABUBAQEAAAAAAAAAAAAAAAAAAAEC/8QAGBEBAAMBAAAAAAAAAAAAAAAAAQACIRH/2gAMAwEAAhEDEQA/AJKWZqXal4Y+ARTxxRRxE9mbR0B6Pr95v4Svbt4etM8glZ1JLyE9ROz54Y4nIqtWSlHVZ7U8ilZE7nQIOtfN8VMBcKYWsLKmOYhmdWHSQSxPj7yKnMjdHZ//2Q==";
 
 export default function Home() {
   const [slide, setSlide] = useState(0);
@@ -537,7 +537,7 @@ export default function Home() {
               ).matches ? "instant" : "smooth",
             })
           }
-          className="fixed bottom-6 right-6 z-40 w-12 h-12 rounded-full bg-black text-white border border-white shadow-lg flex items-center justify-center text-2xl hover:bg-neutral-800 transition-colors"
+          className="fixed bottom-6 right-6 z-40 w-12 h-12 rounded-full bg-black/40 backdrop-blur-sm text-white border border-white/30 flex items-center justify-center text-2xl hover:bg-black/70 transition-colors"
         >
           ↑
         </button>

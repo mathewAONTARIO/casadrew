@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Space_Grotesk, Bodoni_Moda, Inter } from "next/font/google";
 import BackToTop from "./components/BackToTop";
+import MusicPlayer from "./components/MusicPlayer";
 import "./globals.css";
 
 const spaceGrotesk = Space_Grotesk({
@@ -49,9 +50,12 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en">
-      <body className={`${spaceGrotesk.variable} ${bodoni.variable} ${inter.variable}`}>
+      <body
+        className={`${spaceGrotesk.variable} ${bodoni.variable} ${inter.variable}`}
+      >
         {children}
         <BackToTop />
+        <MusicPlayer />
       </body>
     </html>
   );

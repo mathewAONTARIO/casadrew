@@ -32,8 +32,14 @@ const galleries: Record<string, string[]> = {
     "/images/galleries/image00010/image00008.jpeg",
     "/images/galleries/image00010/image00009.jpeg",
     "/images/galleries/image00010/image00010.jpeg",
-    "/images/galleries/image00010/image00011.jpeg"
-  ],
+    "/images/galleries/image00010/image00011.jpeg",
+    "/images/galleries/image00010/IMG_6592.JPEG",
+    "/images/galleries/image00010/IMG_6594.JPEG",
+    "/images/galleries/image00010/IMG_6595.JPEG",
+    "/images/galleries/image00010/IMG_6607.JPEG",
+    "/images/galleries/image00010/IMG_6608.JPEG",
+    "/images/galleries/image00010/IMG_6621.JPEG"
+],
   "image00021": [
     "/images/work/image00021.jpeg",
     "/images/galleries/image00021/image00013.jpeg",
@@ -50,8 +56,12 @@ const galleries: Record<string, string[]> = {
     "/images/galleries/image00034/image00064.jpeg"
   ],
   "image00015": [
-    "/images/work/image00015.jpeg"
-  ],
+    "/images/work/image00015.jpeg",
+    "/images/galleries/image00015/IMG_8931.JPG",
+    "/images/galleries/image00015/IMG_8939.JPEG",
+    "/images/galleries/image00015/IMG_8940.JPEG",
+    "/images/galleries/image00015/IMG_8948.JPEG"
+],
   "image00031": [
     "/images/work/image00031.jpeg",
     "/images/galleries/image00031/image00055.jpeg",

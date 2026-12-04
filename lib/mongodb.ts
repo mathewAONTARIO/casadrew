@@ -1,11 +1,40 @@
 import { MongoClient } from "mongodb";
+import { AsyncLocalStorage } from "node:async_hooks";
 
-const uri = process.env.MONGODB_URI;
+type MongoScope = {
+  client?: MongoClient;
+  connection?: Promise<MongoClient>;
+};
 
-if (!uri) {
-  throw new Error("Missing MongoDB URI");
+const storage = new AsyncLocalStorage<MongoScope>();
+
+export async function withMongo<T>(run: () => Promise<T>): Promise<T> {
+  if (storage.getStore()) return run();
+
+  const scope: MongoScope = {};
+
+  return storage.run(scope, async () => {
+    try {
+      return await run();
+    } finally {
+      await scope.client?.close();
+    }
+  });
 }
 
-const client = new MongoClient(uri);
+export async function getMongoClient(): Promise<MongoClient> {
+  const scope = storage.getStore();
 
-export default client;
+  if (!scope) throw new Error("Missing MongoDB request scope");
+
+  if (!scope.connection) {
+    const uri = process.env.MONGODB_URI;
+
+    if (!uri) throw new Error("Missing MongoDB URI");
+
+    scope.client = new MongoClient(uri);
+    scope.connection = scope.client.connect();
+  }
+
+  return scope.connection;
+}

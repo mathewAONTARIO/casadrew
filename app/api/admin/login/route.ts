@@ -1,9 +1,10 @@
 import { NextResponse } from "next/server";
 import { verifyPassword, createSession } from "@/lib/admin";
 import { verifyTwoFactor } from "@/lib/admin-2fa";
-import client from "@/lib/mongodb";
+import { getMongoClient, withMongo } from "@/lib/mongodb";
 
 export async function POST(req: Request) {
+  return withMongo(async () => {
   const { password, code } = await req.json();
 
   if (typeof password !== "string" || password.length > 128) {
@@ -13,7 +14,7 @@ export async function POST(req: Request) {
     );
   }
 
-  const attempts = client
+  const attempts = (await getMongoClient())
     .db("massymilliano")
     .collection<{
       _id: string;
@@ -84,4 +85,5 @@ export async function POST(req: Request) {
   );
 
   return res;
+  });
 }

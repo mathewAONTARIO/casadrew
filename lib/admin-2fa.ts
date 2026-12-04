@@ -4,9 +4,9 @@ import {
   createCipheriv,
   createDecipheriv,
 } from "crypto";
-import client from "@/lib/mongodb";
+import { getMongoClient, withMongo } from "@/lib/mongodb";
 
-const security = client.db("massymilliano").collection<{
+const security = async () => (await getMongoClient()).db("massymilliano").collection<{
   _id: string;
   enabled: boolean;
   version: string;
@@ -71,7 +71,8 @@ function authenticator(secret: string) {
 }
 
 export async function startTwoFactor() {
-  await security.updateOne(
+  return withMongo(async () => {
+  await (await security()).updateOne(
     { _id: "admin" },
     {
       $setOnInsert: {
@@ -85,7 +86,7 @@ export async function startTwoFactor() {
 
   const secret = new OTPAuth.Secret({ size: 20 }).base32;
 
-  await security.updateOne(
+  await (await security()).updateOne(
     { _id: "admin", enabled: false },
     {
       $set: {
@@ -94,10 +95,12 @@ export async function startTwoFactor() {
       },
     }
   );
+  });
 }
 
 export async function getTwoFactorSetup() {
-  const admin = await security.findOne({ _id: "admin" });
+  return withMongo(async () => {
+  const admin = await (await security()).findOne({ _id: "admin" });
 
   if (admin?.enabled) {
     return { enabled: true };
@@ -118,10 +121,12 @@ export async function getTwoFactorSetup() {
   }
 
   return { enabled: false };
+  });
 }
 
 export async function confirmTwoFactor(code: string) {
-  const admin = await security.findOne({ _id: "admin" });
+  return withMongo(async () => {
+  const admin = await (await security()).findOne({ _id: "admin" });
 
   if (
     !admin?.pendingSecret ||
@@ -143,7 +148,7 @@ export async function confirmTwoFactor(code: string) {
 
   if (delta === null) return false;
 
-  const result = await security.updateOne(
+  const result = await (await security()).updateOne(
     {
       _id: "admin",
       enabled: false,
@@ -164,16 +169,20 @@ export async function confirmTwoFactor(code: string) {
   );
 
   return result.modifiedCount === 1;
+  });
 }
 
 export async function getTwoFactorVersion() {
-  const admin = await security.findOne({ _id: "admin" });
+  return withMongo(async () => {
+  const admin = await (await security()).findOne({ _id: "admin" });
 
   return admin?.enabled ? admin.version : "off";
+  });
 }
 
 export async function verifyTwoFactor(code: string) {
-  const admin = await security.findOne({ _id: "admin" });
+  return withMongo(async () => {
+  const admin = await (await security()).findOne({ _id: "admin" });
 
   if (!admin?.enabled) return "off";
   if (!admin.secret || !/^\d{6}$/.test(code)) return null;
@@ -190,7 +199,7 @@ export async function verifyTwoFactor(code: string) {
 
   const step = Math.floor(now / 30000) + delta;
 
-  const result = await security.updateOne(
+  const result = await (await security()).updateOne(
     {
       _id: "admin",
       enabled: true,
@@ -201,4 +210,5 @@ export async function verifyTwoFactor(code: string) {
   );
 
   return result.modifiedCount === 1 ? admin.version : null;
+  });
 }

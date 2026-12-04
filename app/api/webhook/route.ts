@@ -1,8 +1,9 @@
 import Stripe from "stripe";
-import client from "@/lib/mongodb";
+import { getMongoClient, withMongo } from "@/lib/mongodb";
 import { sendOrderEmail } from "@/lib/email";
 
 export async function POST(req: Request) {
+  return withMongo(async () => {
   const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!);
   const body = await req.text();
   const signature = req.headers.get("stripe-signature");
@@ -66,7 +67,7 @@ export async function POST(req: Request) {
           status: "paid",
         };
 
-        await client
+        await (await getMongoClient())
           .db("massymilliano")
           .collection<typeof order & {
             _id: string;
@@ -105,4 +106,5 @@ export async function POST(req: Request) {
       { status: 500 }
     );
   }
+  });
 }

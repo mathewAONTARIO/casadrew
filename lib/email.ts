@@ -1,5 +1,5 @@
 import { Resend } from "resend";
-import client from "@/lib/mongodb";
+import { getMongoClient, withMongo } from "@/lib/mongodb";
 
 type EmailType = "confirmed" | "ready" | "shipped";
 
@@ -28,6 +28,7 @@ export async function sendOrderEmail(
   order: EmailOrder,
   type: EmailType
 ) {
+  return withMongo(async () => {
   if (!order.email) return;
 
   const resend = new Resend(process.env.RESEND_API_KEY);
@@ -112,7 +113,7 @@ casadrew*
 
   const emailId = `${order._id}-${type}`;
 
-  const emails = client
+  const emails = (await getMongoClient())
     .db("massymilliano")
     .collection<EmailRecord>("orderEmails");
 
@@ -164,4 +165,5 @@ casadrew*
       },
     }
   );
+  });
 }

@@ -8,7 +8,7 @@ import {
 import { cookies } from "next/headers";
 import { connection } from "next/server";
 import { getTwoFactorVersion } from "@/lib/admin-2fa";
-import client from "@/lib/mongodb";
+import { getMongoClient, withMongo } from "@/lib/mongodb";
 
 const secret = process.env.ADMIN_SESSION_SECRET!;
 
@@ -18,7 +18,7 @@ type Admin = {
   salt: string;
 };
 
-const admins = client
+const admins = async () => (await getMongoClient())
   .db("massymilliano")
   .collection<Admin>("admins");
 
@@ -33,7 +33,8 @@ function passwordVersion(admin: Admin | null) {
 }
 
 export async function verifyPassword(password: string) {
-  const admin = await admins.findOne({ _id: "admin" });
+  return withMongo(async () => {
+  const admin = await (await admins()).findOne({ _id: "admin" });
   const version = passwordVersion(admin);
 
   if (!version || password.length > 128) return null;
@@ -47,6 +48,7 @@ export async function verifyPassword(password: string) {
   if (entered.length !== expected.length) return null;
 
   return timingSafeEqual(entered, expected) ? version : null;
+  });
 }
 
 export async function checkPassword(password: string) {
@@ -54,14 +56,16 @@ export async function checkPassword(password: string) {
 }
 
 export async function changePassword(password: string) {
+  return withMongo(async () => {
   const salt = randomBytes(16).toString("hex");
   const passwordHash = scryptSync(password, salt, 64).toString("hex");
 
-  await admins.updateOne(
+  await (await admins()).updateOne(
     { _id: "admin" },
     { $set: { passwordHash, salt } },
     { upsert: true }
   );
+  });
 }
 
 function signSession(
@@ -84,6 +88,7 @@ export function createSession(
 }
 
 export async function isAdmin() {
+  return withMongo(async () => {
   await connection();
 
   const cookie = await cookies();
@@ -97,7 +102,7 @@ export async function isAdmin() {
   if (Date.now() >= Number(expires)) return false;
   if (!/^[a-f0-9]{64}$/.test(signature)) return false;
 
-  const admin = await admins.findOne({ _id: "admin" });
+  const admin = await (await admins()).findOne({ _id: "admin" });
   const version = passwordVersion(admin);
 
   if (!version) return false;
@@ -110,4 +115,5 @@ export async function isAdmin() {
     Buffer.from(signature, "hex"),
     Buffer.from(expected, "hex")
   );
+  });
 }

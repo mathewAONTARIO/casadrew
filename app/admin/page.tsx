@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 import { isAdmin } from "@/lib/admin";
-import client from "@/lib/mongodb";
+import { getMongoClient, withMongo } from "@/lib/mongodb";
 import { sendOrderEmail } from "@/lib/email";
 
 type SearchParams = {
@@ -72,6 +72,7 @@ async function logout() {
 
 async function updateOrder(formData: FormData) {
   "use server";
+  return withMongo(async () => {
 
   if (!(await isAdmin())) {
     redirect("/admin/login");
@@ -85,7 +86,7 @@ async function updateOrder(formData: FormData) {
     return;
   }
 
-  const orders = client
+  const orders = (await getMongoClient())
     .db("massymilliano")
     .collection<Order>("orders");
 
@@ -137,6 +138,7 @@ async function updateOrder(formData: FormData) {
       await sendOrderEmail({ ...order, trackingNumber }, "shipped");
     }
   }
+  });
 }
 
 async function Dashboard({
@@ -144,6 +146,7 @@ async function Dashboard({
 }: {
   searchParams: Promise<SearchParams>;
 }) {
+  return withMongo(async () => {
   if (!(await isAdmin())) {
     redirect("/admin/login");
   }
@@ -165,7 +168,7 @@ async function Dashboard({
       ? params.status
       : "all";
 
-  const orders = await client
+  const orders = await (await getMongoClient())
     .db("massymilliano")
     .collection<Order>("orders")
     .find({ status: "paid" })
@@ -583,6 +586,7 @@ async function Dashboard({
 
     </main>
   );
+  });
 }
 
 export default function Admin({

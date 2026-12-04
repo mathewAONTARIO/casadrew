@@ -19,8 +19,27 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://casadrew.ca"),
   title: "casadrew*",
   description: "Photography & Culture",
+  openGraph: {
+    title: "casadrew*",
+    description: "Photography & Culture",
+    url: "https://casadrew.ca",
+    type: "website",
+    images: [
+      {
+        url: "/images/link-preview.jpg",
+        alt: "casadrew*",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "casadrew*",
+    description: "Photography & Culture",
+    images: ["/images/link-preview.jpg"],
+  },
 };
 
 export default function RootLayout({

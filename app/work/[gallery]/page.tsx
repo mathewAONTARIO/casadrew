@@ -25,7 +25,12 @@ const galleries: Record<string, string[]> = {
     "/images/work/image00010.jpeg"
   ],
   "image00021": [
-    "/images/work/image00021.jpeg"
+    "/images/work/image00021.jpeg",
+    "/images/galleries/image00021/image00013.jpeg",
+    "/images/galleries/image00021/image00014.jpeg",
+    "/images/galleries/image00021/image00015.jpeg",
+    "/images/galleries/image00021/image00016.jpeg",
+    "/images/galleries/image00021/image00017%202.jpeg"
   ],
   "image00034": [
     "/images/work/image00034.jpeg",
@@ -78,7 +83,9 @@ const galleries: Record<string, string[]> = {
     "/images/galleries/image00037/image00069.jpeg"
   ],
   "image00040": [
-    "/images/work/image00040.jpeg"
+    "/images/work/image00040.jpeg",
+    "/images/galleries/image00040/image00072.jpeg",
+    "/images/galleries/image00040/image00073.jpeg"
   ]
 };
 

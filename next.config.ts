@@ -4,9 +4,15 @@ const nextConfig: NextConfig = {
   experimental: {
     agentFeedback: true,
   },
+
   cacheComponents: false,
   partialPrefetching: false,
   devIndicators: false,
+
+  images: {
+    unoptimized: true,
+  },
+
   turbopack: {
     rules: {
       "*.css": {

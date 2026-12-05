@@ -18,7 +18,7 @@ export default function MusicPlayer() {
         >
           <iframe
             title="casadrew* Spotify playlist"
-            src="https://open.spotify.com/embed/playlist/7aqpObZ9rzBTcYGL91tfsx?theme=0"
+            src="https://open.spotify.com/embed/playlist/5qb5fKCkyJZGJ3CZxBPGIb?theme=0"
             width="100%"
             height="152"
             allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"

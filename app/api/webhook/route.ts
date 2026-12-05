@@ -4,107 +4,110 @@ import { sendOrderEmail } from "@/lib/email";
 
 export async function POST(req: Request) {
   return withMongo(async () => {
-  const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!);
-  const body = await req.text();
-  const signature = req.headers.get("stripe-signature");
+    const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!);
+    const body = await req.text();
+    const signature = req.headers.get("stripe-signature");
 
-  if (!signature) {
-    return Response.json(
-      { message: "Missing signature" },
-      { status: 400 }
-    );
-  }
-
-  let event: Stripe.Event;
-
-  try {
-    event = stripe.webhooks.constructEvent(
-      body,
-      signature,
-      process.env.STRIPE_WEBHOOK_SECRET!
-    );
-  } catch {
-    return Response.json(
-      { message: "Invalid signature" },
-      { status: 400 }
-    );
-  }
-
-  try {
-    if (
-      event.type === "checkout.session.completed" ||
-      event.type === "checkout.session.async_payment_succeeded"
-    ) {
-      const session = event.data.object;
-
-      if (session.payment_status === "paid") {
-        const items = await stripe.checkout.sessions.listLineItems(
-          session.id
-        );
-
-        const shippingDetails =
-          session.collected_information?.shipping_details ?? null;
-
-        const deliveryMethod =
-          session.metadata?.deliveryMethod ??
-          (shippingDetails ? "shipping" : "unknown");
-
-        const order = {
-          product: items.data[0]?.description,
-          quantity: items.data[0]?.quantity,
-          name: session.customer_details?.name,
-          email: session.customer_details?.email,
-
-          deliveryMethod,
-
-          shipping: shippingDetails,
-          shippingFee: session.total_details?.amount_shipping ?? 0,
-
-          subtotal: session.amount_subtotal,
-          amount: session.amount_total,
-          currency: session.currency,
-
-          status: "paid",
-        };
-
-        await (await getMongoClient())
-          .db("massymilliano")
-          .collection<typeof order & {
-            _id: string;
-            createdAt: Date;
-            shippingStatus: string;
-          }>("orders")
-          .updateOne(
-            { _id: session.id },
-            {
-              $set: order,
-              $setOnInsert: {
-                createdAt: new Date(),
-                shippingStatus: "pending",
-              },
-            },
-            { upsert: true }
-          );
-
-        await sendOrderEmail(
-          {
-            _id: session.id,
-            ...order,
-          },
-          "confirmed"
-        );
-      }
+    if (!signature) {
+      return Response.json(
+        { message: "Missing signature" },
+        { status: 400 }
+      );
     }
 
-    return Response.json({ received: true });
+    let event: Stripe.Event;
 
-  } catch (error) {
-    console.error("Order processing failed:", error);
+    try {
+      event = stripe.webhooks.constructEvent(
+        body,
+        signature,
+        process.env.STRIPE_WEBHOOK_SECRET!
+      );
+    } catch {
+      return Response.json(
+        { message: "Invalid signature" },
+        { status: 400 }
+      );
+    }
 
-    return Response.json(
-      { message: "Order processing failed" },
-      { status: 500 }
-    );
-  }
+    try {
+      if (
+        event.type === "checkout.session.completed" ||
+        event.type === "checkout.session.async_payment_succeeded"
+      ) {
+        const session = event.data.object;
+
+        if (session.payment_status === "paid") {
+          const items = await stripe.checkout.sessions.listLineItems(
+            session.id
+          );
+
+          const shippingDetails =
+            session.collected_information?.shipping_details ?? null;
+
+          const deliveryMethod =
+            session.metadata?.deliveryMethod ??
+            (shippingDetails ? "shipping" : "unknown");
+
+          const order = {
+            product: items.data[0]?.description,
+            quantity: items.data[0]?.quantity,
+            name: session.customer_details?.name,
+            email: session.customer_details?.email,
+
+            deliveryMethod,
+
+            shipping: shippingDetails,
+            shippingFee: session.total_details?.amount_shipping ?? 0,
+
+            subtotal: session.amount_subtotal,
+            amount: session.amount_total,
+            currency: session.currency,
+
+            status: "paid",
+          };
+
+          await (await getMongoClient())
+            .db("massymilliano")
+            .collection<typeof order & {
+              _id: string;
+              createdAt: Date;
+              shippingStatus: string;
+            }>("orders")
+            .updateOne(
+              { _id: session.id },
+              {
+                $set: order,
+                $setOnInsert: {
+                  createdAt: new Date(),
+                  shippingStatus: "pending",
+                },
+              },
+              { upsert: true }
+            );
+
+          const emailOrder = {
+            _id: session.id,
+            ...order,
+          };
+
+          await sendOrderEmail(emailOrder, "confirmed");
+
+          if (event.livemode) {
+            await sendOrderEmail(emailOrder, "new-order");
+          }
+        }
+      }
+
+      return Response.json({ received: true });
+
+    } catch (error) {
+      console.error("Order processing failed:", error);
+
+      return Response.json(
+        { message: "Order processing failed" },
+        { status: 500 }
+      );
+    }
   });
 }

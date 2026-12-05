@@ -1,7 +1,9 @@
 import { Resend } from "resend";
 import { getMongoClient, withMongo } from "@/lib/mongodb";
 
-type EmailType = "confirmed" | "ready" | "shipped";
+type EmailType = "confirmed" | "ready" | "shipped" | "new-order";
+
+const supportEmail = "casadrewsupport@gmail.com";
 
 type EmailOrder = {
   _id: string;
@@ -29,25 +31,28 @@ export async function sendOrderEmail(
   type: EmailType
 ) {
   return withMongo(async () => {
-  if (!order.email) return;
+    const recipient =
+      type === "new-order" ? supportEmail : order.email;
 
-  const resend = new Resend(process.env.RESEND_API_KEY);
+    if (!recipient) return;
 
-  const name = order.name || "there";
-  const product = order.product || "casadrew* Mag Vol 1";
+    const resend = new Resend(process.env.RESEND_API_KEY);
 
-  const total = new Intl.NumberFormat("en-CA", {
-    style: "currency",
-    currency: (order.currency || "cad").toUpperCase(),
-  }).format((order.amount ?? 0) / 100);
+    const name = order.name || "there";
+    const product = order.product || "casadrew* Mag Vol 1";
 
-  let subject = "";
-  let text = "";
+    const total = new Intl.NumberFormat("en-CA", {
+      style: "currency",
+      currency: (order.currency || "cad").toUpperCase(),
+    }).format((order.amount ?? 0) / 100);
 
-  if (type === "confirmed") {
-    subject = "casadrew* — Order Confirmed";
+    let subject = "";
+    let text = "";
 
-    text = `
+    if (type === "confirmed") {
+      subject = "casadrew* — Order Confirmed";
+
+      text = `
 Hey ${name},
 
 Thank you for supporting casadrew*.
@@ -68,12 +73,40 @@ Welcome, mi casa es su casa.
 
 casadrew*
 `;
-  }
+    }
 
-  if (type === "ready") {
-    subject = "casadrew* — Your Order Is Ready";
+    if (type === "new-order") {
+      subject = "casadrew* — New Order Received";
 
-    text = `
+      text = `
+Hey Drew,
+
+You've received a new paid order!
+
+Customer: ${order.name || "Unknown"}
+Email: ${order.email || "Unavailable"}
+Product: ${product}
+Quantity: ${order.quantity ?? 1}
+Total paid: ${total}
+Delivery method: ${
+  order.deliveryMethod === "pickup"
+    ? "Local Pickup"
+    : order.deliveryMethod === "shipping"
+      ? "Shipping"
+      : "Check admin dashboard"
+}
+
+Manage your order:
+https://casadrew.ca/admin
+
+casadrew*
+`;
+    }
+
+    if (type === "ready") {
+      subject = "casadrew* — Your Order Is Ready";
+
+      text = `
 Hey ${name},
 
 Your ${product} is ready for pickup!
@@ -87,12 +120,12 @@ See you soon.
 
 casadrew*
 `;
-  }
+    }
 
-  if (type === "shipped") {
-    subject = "casadrew* — Your Order Has Shipped";
+    if (type === "shipped") {
+      subject = "casadrew* — Your Order Has Shipped";
 
-    text = `
+      text = `
 Hey ${name},
 
 Your ${product} is officially on its way!
@@ -109,61 +142,61 @@ Enjoy your magazine!
 
 casadrew*
 `;
-  }
-
-  const emailId = `${order._id}-${type}`;
-
-  const emails = (await getMongoClient())
-    .db("massymilliano")
-    .collection<EmailRecord>("orderEmails");
-
-  await emails.updateOne(
-    { _id: emailId },
-    {
-      $setOnInsert: {
-        to: order.email,
-        subject,
-        text,
-      },
-    },
-    { upsert: true }
-  );
-
-  const record = await emails.findOne({ _id: emailId });
-
-  if (!record || record.sentAt) return;
-
-  const from = process.env.EMAIL_FROM;
-
-  if (!from) {
-    throw new Error("EMAIL_FROM is missing");
-  }
-
-  const { data, error } = await resend.emails.send(
-    {
-      from,
-      to: record.to,
-      subject: record.subject,
-      text: record.text,
-      replyTo: "casadrewsupport@gmail.com",
-    },
-    {
-      idempotencyKey: emailId,
     }
-  );
 
-  if (error) {
-    throw new Error(error.message);
-  }
+    const emailId = `${order._id}-${type}`;
 
-  await emails.updateOne(
-    { _id: emailId },
-    {
-      $set: {
-        sentAt: new Date(),
-        resendId: data?.id,
+    const emails = (await getMongoClient())
+      .db("massymilliano")
+      .collection<EmailRecord>("orderEmails");
+
+    await emails.updateOne(
+      { _id: emailId },
+      {
+        $setOnInsert: {
+          to: recipient,
+          subject,
+          text,
+        },
       },
+      { upsert: true }
+    );
+
+    const record = await emails.findOne({ _id: emailId });
+
+    if (!record || record.sentAt) return;
+
+    const from = process.env.EMAIL_FROM;
+
+    if (!from) {
+      throw new Error("EMAIL_FROM is missing");
     }
-  );
+
+    const { data, error } = await resend.emails.send(
+      {
+        from,
+        to: record.to,
+        subject: record.subject,
+        text: record.text,
+        replyTo: supportEmail,
+      },
+      {
+        idempotencyKey: emailId,
+      }
+    );
+
+    if (error) {
+      throw new Error(error.message);
+    }
+
+    await emails.updateOne(
+      { _id: emailId },
+      {
+        $set: {
+          sentAt: new Date(),
+          resendId: data?.id,
+        },
+      }
+    );
   });
 }

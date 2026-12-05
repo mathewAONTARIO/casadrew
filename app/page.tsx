@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { FiMail, FiInstagram } from "react-icons/fi";
 
 const workImages = [
   "image00007.jpeg",
@@ -49,7 +50,7 @@ const slides = [
 ];
 
 const firstSlideBlur =
-  "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAsICAoIBwsKCQoNDAsNERwSEQ8PESIZGhQcKSQrKigkJyctMkA3LTA9MCcnOEw5PUNFSElIKzZPVU5GVEBHSEX/2wBDAQwNDREPESESEiFFLicuRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUX/wAARCAAQAAsDASIAAhEBAxEB/8QAFgABAQEAAAAAAAAAAAAAAAAABwQF/8QAIBAAAgICAQUBAAAAAAAAAAAAAQIDBAURABIhMWGBUf/EABUBAQEAAAAAAAAAAAAAAAAAAAEC/8QAGBEBAAMBAAAAAAAAAAAAAAAAAQACIRH/2gAMAwEAAhEDEQA/AJKWZqXal4Y+ARTxxRRxE9mbR0B6Pr95v4Svbt4etM8glZ1JLyE9ROz54Y4nIqtWSlHVZ7U8ilZE7nQIOtfN8VMBcKYWsLKmOYhmdWHSQSxPj7yKnMjdHZ//2Q==";
+  "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAsICAoIBwsKCQoNDAsNERwSEQ8PESIZGhQcKSQrKigkJyctMkA3LTA9MCcnOEw5PUNFSElIKzZPVU5GVEBHSEX/2wBDAQwNDREPESESEiFFLicuRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUX/wAARCAAQAAsDASIAAhEBAxEB/8QAFgABAQEAAAAAAAAAAAAAAAAABwQF/8QAIBAAAgICAQUBAAAAAAAAAAAAAQIDBAURABIhMWGBUf/EABUBAQEAAAAAAAAAAAAAAAAAAAEC/8QAGBEBAAMBAAAAAAAAAAAAAAAAAQACIRH/2gAMAwEAAhEDEQA/AJKWZqXal4Y+ARTxxRRxE9mbR0B6Pr95v4Svbt4etM8glZ1JLyE9ROz54Y4nIqtWSlHVZ7U8ilZE7nQIOtfN8VMBcKYWsLKmOYhmdWHSQSxPj7yKnMjdHZ//2Q==";
 
 export default function Home() {
   const [slide, setSlide] = useState(0);
@@ -86,6 +87,7 @@ export default function Home() {
     resetScroll();
 
     const frame = requestAnimationFrame(resetScroll);
+
     window.addEventListener("load", resetScroll, { once: true });
 
     return () => {
@@ -541,19 +543,35 @@ export default function Home() {
         <div className="flex flex-col gap-4">
 
           <a
-            href="mailto:jadenmnsry@gmail.com"
-            className="underline"
+            href="mailto:casadrewsupport@gmail.com"
+            className="flex items-center gap-3 underline w-fit"
           >
-            jadenmnsry@gmail.com
+            <FiMail
+              size={22}
+              className="shrink-0"
+              aria-hidden="true"
+            />
+
+            <span className="break-all">
+              casadrewsupport@gmail.com
+            </span>
           </a>
 
           <a
             href="https://www.instagram.com/drewsfilmcamera/"
             target="_blank"
             rel="noopener noreferrer"
-            className="underline"
+            className="flex items-center gap-3 underline w-fit"
           >
-            Instagram — @drewsfilmcamera
+            <FiInstagram
+              size={22}
+              className="shrink-0"
+              aria-hidden="true"
+            />
+
+            <span>
+              Instagram — @drewsfilmcamera
+            </span>
           </a>
 
         </div>

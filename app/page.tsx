@@ -49,7 +49,7 @@ const slides = [
 ];
 
 const firstSlideBlur =
-  "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAsICAoIBwsKCQoNDAsNERwSEQ8PESIZGhQcKSQrKigkJyctMkA3LTA9MCcnOEw5PUNFSElIKzZPVU5GVEBHSEX/2wBDAQwNDREPESESEiFFLicuRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUX/wAARCAAQAAsDASIAAhEBAxEB/8QAFgABAQEAAAAAAAAAAAAAAAAABwQF/8QAIBAAAgICAQUBAAAAAAAAAAAAAQIDBAURABIhMWGBUf/EABUBAQEAAAAAAAAAAAAAAAAAAAEC/8QAGBEBAAMBAAAAAAAAAAAAAAAAAQACIRH/2gAMAwEAAhEDEQA/AJKWZqXal4Y+ARTxxRRxE9mbR0B6Pr95v4Svbt4etM8glZ1JLyE9ROz54Y4nIqtWSlHVZ7U8ilZE7nQIOtfN8VMBcKYWsLKmOYhmdWHSQSxPj7yKnMjdHZ//2Q==";
+  "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAsICAoIBwsKCQoNDAsNERwSEQ8PESIZGhQcKSQrKigkJyctMkA3LTA9MCcnOEw5PUNFSElIKzZPVU5GVEBHSEX/2wBDAQwNDREPESESEiFFLicuRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUX/wAARCAAQAAsDASIAAhEBAxEB/8QAFgABAQEAAAAAAAAAAAAAAAAABwQF/8QAIBAAAgICAQUBAAAAAAAAAAAAAQIDBAURABIhMWGBUf/EABUBAQEAAAAAAAAAAAAAAAAAAAEC/8QAGBEBAAMBAAAAAAAAAAAAAAAAAQACIRH/2gAMAwEAAhEDEQA/AJKWZqXal4Y+ARTxxRRxE9mbR0B6Pr95v4Svbt4etM8glZ1JLyE9ROz54Y4nIqtWSlHVZ7U8ilZE7nQIOtfN8VMBcKYWsLKmOYhmdWHSQSxPj7yKnMjdHZ//2Q==";
 
 export default function Home() {
   const [slide, setSlide] = useState(0);
@@ -63,7 +63,7 @@ export default function Home() {
   const [cartLoaded, setCartLoaded] = useState(false);
   const [cartOpen, setCartOpen] = useState(false);
   const [loading, setLoading] = useState(false);
- 
+
   useEffect(() => {
     const navigation = performance.getEntriesByType(
       "navigation"
@@ -282,11 +282,12 @@ export default function Home() {
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
 
-          {workImages.map(image => (
+          {workImages.map((image, index) => (
             <Link
               key={image}
               href={`/work/${image.replace(/\.jpeg$/, "")}`}
-              className="relative block aspect-[3/4] overflow-hidden cursor-pointer"
+              aria-label={`View gallery ${index + 1}`}
+              className="group relative block aspect-[3/4] overflow-hidden cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-black"
             >
               <Image
                 src={`/images/work/${image}`}
@@ -295,6 +296,27 @@ export default function Home() {
                 sizes="(max-width: 767px) 100vw, 33vw"
                 className="object-cover"
               />
+
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 bg-black/10 transition-colors group-hover:bg-black/25 group-focus-visible:bg-black/25"
+              />
+
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-2 text-white"
+              >
+
+                <span className="text-7xl font-bold leading-none font-[family-name:var(--font-logo)] drop-shadow-lg transition-transform duration-500 motion-reduce:transition-none group-hover:rotate-90 group-focus-visible:rotate-90 group-active:scale-90">
+                  *
+                </span>
+
+                <span className="rounded-sm bg-black/60 px-2 py-1 text-[11px] uppercase tracking-widest">
+                  View Gallery
+                </span>
+
+              </div>
+
             </Link>
           ))}
 
@@ -429,7 +451,6 @@ export default function Home() {
                       onChange={e => setDeliveryMethod(e.target.value)}
                       disabled={loading}
                     >
-
                       <option value="pickup">
                         Local Pickup - Free
                       </option>

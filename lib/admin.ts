@@ -19,7 +19,7 @@ type Admin = {
 };
 
 const admins = async () => (await getMongoClient())
-  .db("massymilliano")
+  .db(process.env.MONGODB_DB || "massymilliano")
   .collection<Admin>("admins");
 
 function passwordVersion(admin: Admin | null) {

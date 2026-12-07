@@ -43,7 +43,7 @@ export async function POST(req: Request) {
             { limit: 100 }
           );
 
-          const products = items.data.map(item => ({
+          const products = items.data.map((item) => ({
             name: item.description || "Unknown product",
             quantity: item.quantity ?? 1,
             amount: item.amount_total,
@@ -58,7 +58,7 @@ export async function POST(req: Request) {
 
           const order = {
             product: products
-              .map(item => `${item.name} × ${item.quantity}`)
+              .map((item) => `${item.name} × ${item.quantity}`)
               .join(", "),
 
             quantity: products.reduce(
@@ -84,12 +84,14 @@ export async function POST(req: Request) {
           };
 
           await (await getMongoClient())
-            .db("massymilliano")
-            .collection<typeof order & {
-              _id: string;
-              createdAt: Date;
-              shippingStatus: string;
-            }>("orders")
+            .db(process.env.MONGODB_DB || "massymilliano")
+            .collection<
+              typeof order & {
+                _id: string;
+                createdAt: Date;
+                shippingStatus: string;
+              }
+            >("orders")
             .updateOne(
               { _id: session.id },
               {
@@ -107,16 +109,20 @@ export async function POST(req: Request) {
             ...order,
           };
 
-          await sendOrderEmail(emailOrder, "confirmed");
+          // Do not send emails during local database testing.
+          if (process.env.MONGODB_DB !== "casadrew_test") {
+            await sendOrderEmail(emailOrder, "confirmed");
 
-          if (event.livemode) {
-            await sendOrderEmail(emailOrder, "new-order");
+            if (event.livemode) {
+              await sendOrderEmail(emailOrder, "new-order");
+            }
+          } else {
+            console.log("Test order saved. Emails skipped.");
           }
         }
       }
 
       return Response.json({ received: true });
-
     } catch (error) {
       console.error("Order processing failed:", error);
 

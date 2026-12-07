@@ -6,7 +6,7 @@ import {
 } from "crypto";
 import { getMongoClient, withMongo } from "@/lib/mongodb";
 
-const security = async () => (await getMongoClient()).db("massymilliano").collection<{
+const security = async () => (await getMongoClient()).db(process.env.MONGODB_DB || "massymilliano").collection<{
   _id: string;
   enabled: boolean;
   version: string;

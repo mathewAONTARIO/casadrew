@@ -87,7 +87,7 @@ async function updateOrder(formData: FormData) {
   }
 
   const orders = (await getMongoClient())
-    .db("massymilliano")
+    .db(process.env.MONGODB_DB || "massymilliano")
     .collection<Order>("orders");
 
   const order = await orders.findOne({
@@ -169,7 +169,7 @@ async function Dashboard({
       : "all";
 
   const orders = await (await getMongoClient())
-    .db("massymilliano")
+    .db(process.env.MONGODB_DB || "massymilliano")
     .collection<Order>("orders")
     .find({ status: "paid" })
     .sort({ createdAt: -1 })

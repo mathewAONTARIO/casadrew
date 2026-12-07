@@ -15,7 +15,7 @@ export async function POST(req: Request) {
   }
 
   const attempts = (await getMongoClient())
-    .db("massymilliano")
+    .db(process.env.MONGODB_DB || "massymilliano")
     .collection<{
       _id: string;
       count: number;

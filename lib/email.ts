@@ -147,7 +147,7 @@ casadrew*
     const emailId = `${order._id}-${type}`;
 
     const emails = (await getMongoClient())
-      .db("massymilliano")
+      .db(process.env.MONGODB_DB || "massymilliano")
       .collection<EmailRecord>("orderEmails");
 
     await emails.updateOne(

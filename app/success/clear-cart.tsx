@@ -13,6 +13,7 @@ export default function ClearCart({
 
       if (!localStorage.getItem(key)) {
         localStorage.removeItem("casadrew_cart");
+        localStorage.removeItem("casadrew_cart_v2");
         localStorage.removeItem("casadrew_delivery");
         localStorage.setItem(key, "true");
       }

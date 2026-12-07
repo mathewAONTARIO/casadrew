@@ -1,12 +1,17 @@
 import Stripe from "stripe";
+import { products } from "@/lib/products";
 
 export async function POST(req: Request) {
   try {
-    const { quantity, deliveryMethod } = await req.json();
+    const { items, quantity, deliveryMethod } = await req.json();
 
-    if (!Number.isInteger(quantity) || quantity < 1 || quantity > 20) {
+    const cart = items ?? [
+      { id: "magazine-vol1", quantity },
+    ];
+
+    if (!Array.isArray(cart) || cart.length === 0 || cart.length > 13) {
       return Response.json(
-        { message: "Invalid quantity" },
+        { message: "Invalid cart" },
         { status: 400 }
       );
     }
@@ -18,6 +23,39 @@ export async function POST(req: Request) {
       );
     }
 
+    const lineItems: Stripe.Checkout.SessionCreateParams.LineItem[] = [];
+    const seen = new Set<string>();
+
+    for (const item of cart) {
+      const product = products.find(p => p.id === item?.id);
+
+      if (
+        !product ||
+        seen.has(product.id) ||
+        !Number.isInteger(item.quantity) ||
+        item.quantity < 1 ||
+        item.quantity > 20
+      ) {
+        return Response.json(
+          { message: "Invalid product or quantity" },
+          { status: 400 }
+        );
+      }
+
+      seen.add(product.id);
+
+      lineItems.push({
+        price_data: {
+          currency: "cad",
+          product_data: {
+            name: product.name,
+          },
+          unit_amount: product.price,
+        },
+        quantity: item.quantity,
+      });
+    }
+
     const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!);
 
     const appUrl = process.env.APP_URL || "http://localhost:3000";
@@ -25,22 +63,9 @@ export async function POST(req: Request) {
     const options: Stripe.Checkout.SessionCreateParams = {
       mode: "payment",
 
-      line_items: [
-        {
-          price_data: {
-            currency: "cad",
-            product_data: {
-              name: "casadrew* Mag Vol 1",
-            },
-            unit_amount: 2000,
-          },
-          quantity,
-        },
-      ],
+      line_items: lineItems,
 
       metadata: {
-        product: "casadrew* Mag Vol 1",
-        quantity: String(quantity),
         deliveryMethod,
       },
 

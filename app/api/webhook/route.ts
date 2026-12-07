@@ -39,8 +39,15 @@ export async function POST(req: Request) {
 
         if (session.payment_status === "paid") {
           const items = await stripe.checkout.sessions.listLineItems(
-            session.id
+            session.id,
+            { limit: 100 }
           );
+
+          const products = items.data.map(item => ({
+            name: item.description || "Unknown product",
+            quantity: item.quantity ?? 1,
+            amount: item.amount_total,
+          }));
 
           const shippingDetails =
             session.collected_information?.shipping_details ?? null;
@@ -50,8 +57,17 @@ export async function POST(req: Request) {
             (shippingDetails ? "shipping" : "unknown");
 
           const order = {
-            product: items.data[0]?.description,
-            quantity: items.data[0]?.quantity,
+            product: products
+              .map(item => `${item.name} × ${item.quantity}`)
+              .join(", "),
+
+            quantity: products.reduce(
+              (total, item) => total + item.quantity,
+              0
+            ),
+
+            items: products,
+
             name: session.customer_details?.name,
             email: session.customer_details?.email,
 
